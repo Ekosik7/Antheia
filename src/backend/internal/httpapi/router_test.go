@@ -6,12 +6,18 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"github.com/Ekosik7/Antheia/backend/internal/preferences"
 )
+
+func newTestRouter() http.Handler {
+	return NewRouter(Dependencies{Preferences: preferences.NewMemoryRepository()})
+}
 
 func serve(t *testing.T, method, path string) *httptest.ResponseRecorder {
 	t.Helper()
 	rec := httptest.NewRecorder()
-	NewRouter().ServeHTTP(rec, httptest.NewRequest(method, path, nil))
+	newTestRouter().ServeHTTP(rec, httptest.NewRequest(method, path, nil))
 	return rec
 }
 

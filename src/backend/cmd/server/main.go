@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/Ekosik7/Antheia/backend/internal/httpapi"
+	"github.com/Ekosik7/Antheia/backend/internal/preferences"
 )
 
 const defaultListenAddr = ":8080"
@@ -21,8 +22,10 @@ func main() {
 	}
 
 	srv := &http.Server{
-		Addr:              addr,
-		Handler:           httpapi.NewRouter(),
+		Addr: addr,
+		Handler: httpapi.NewRouter(httpapi.Dependencies{
+			Preferences: preferences.NewMemoryRepository(),
+		}),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      15 * time.Second,

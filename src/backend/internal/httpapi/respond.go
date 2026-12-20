@@ -11,8 +11,9 @@ type ErrorBody struct {
 }
 
 type ErrorDetail struct {
-	Code    string `json:"code"`
-	Message string `json:"message"`
+	Code    string            `json:"code"`
+	Message string            `json:"message"`
+	Fields  map[string]string `json:"fields,omitempty"`
 }
 
 func writeJSON(w http.ResponseWriter, status int, v any) {
@@ -25,4 +26,17 @@ func writeJSON(w http.ResponseWriter, status int, v any) {
 
 func writeError(w http.ResponseWriter, status int, code, message string) {
 	writeJSON(w, status, ErrorBody{Error: ErrorDetail{Code: code, Message: message}})
+}
+
+func writeFieldErrors(w http.ResponseWriter, fields map[string]string) {
+	writeJSON(w, http.StatusBadRequest, ErrorBody{Error: ErrorDetail{
+		Code:    "validation_failed",
+		Message: "some fields are invalid",
+		Fields:  fields,
+	}})
+}
+
+func writeInternalError(w http.ResponseWriter, err error) {
+	log.Printf("httpapi: internal error: %v", err)
+	writeError(w, http.StatusInternalServerError, "internal_error", "internal server error")
 }
