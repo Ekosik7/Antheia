@@ -1,0 +1,69 @@
+package httpapi
+
+import (
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+)
+
+func serve(t *testing.T, method, path string) *httptest.ResponseRecorder {
+	t.Helper()
+	rec := httptest.NewRecorder()
+	NewRouter().ServeHTTP(rec, httptest.NewRequest(method, path, nil))
+	return rec
+}
+
+func decodeError(t *testing.T, rec *httptest.ResponseRecorder) ErrorDetail {
+	t.Helper()
+	var body ErrorBody
+	if err := json.NewDecoder(rec.Body).Decode(&body); err != nil {
+		t.Fatalf("response is not the JSON error format: %v", err)
+	}
+	return body.Error
+}
+
+func TestHealthReturnsOK(t *testing.T) {
+	rec := serve(t, http.MethodGet, "/health")
+
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d, want %d", rec.Code, http.StatusOK)
+	}
+	if ct := rec.Header().Get("Content-Type"); !strings.HasPrefix(ct, "application/json") {
+		t.Fatalf("Content-Type = %q, want application/json", ct)
+	}
+	var body map[string]string
+	if err := json.NewDecoder(rec.Body).Decode(&body); err != nil {
+		t.Fatalf("decode body: %v", err)
+	}
+	if body["status"] != "ok" {
+		t.Fatalf("status field = %q, want %q", body["status"], "ok")
+	}
+}
+
+func TestHealthRejectsOtherMethods(t *testing.T) {
+	rec := serve(t, http.MethodPost, "/health")
+
+	if rec.Code != http.StatusMethodNotAllowed {
+		t.Fatalf("status = %d, want %d", rec.Code, http.StatusMethodNotAllowed)
+	}
+	if allow := rec.Header().Get("Allow"); allow != http.MethodGet {
+		t.Fatalf("Allow = %q, want %q", allow, http.MethodGet)
+	}
+	if got := decodeError(t, rec); got.Code != "method_not_allowed" {
+		t.Fatalf("error code = %q, want method_not_allowed", got.Code)
+	}
+}
+
+func TestUnknownRouteReturnsJSONError(t *testing.T) {
+	rec := serve(t, http.MethodGet, "/does-not-exist")
+
+	if rec.Code != http.StatusNotFound {
+		t.Fatalf("status = %d, want %d", rec.Code, http.StatusNotFound)
+	}
+	got := decodeError(t, rec)
+	if got.Code != "not_found" || got.Message == "" {
+		t.Fatalf("error = %+v, want code not_found with a message", got)
+	}
+}
