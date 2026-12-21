@@ -36,6 +36,14 @@ func writeFieldErrors(w http.ResponseWriter, fields map[string]string) {
 	}})
 }
 
+func decodeJSON(w http.ResponseWriter, r *http.Request, v any) bool {
+	if err := json.NewDecoder(r.Body).Decode(v); err != nil {
+		writeError(w, http.StatusBadRequest, "invalid_json", "request body must be valid JSON")
+		return false
+	}
+	return true
+}
+
 func writeInternalError(w http.ResponseWriter, err error) {
 	log.Printf("httpapi: internal error: %v", err)
 	writeError(w, http.StatusInternalServerError, "internal_error", "internal server error")

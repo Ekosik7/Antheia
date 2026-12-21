@@ -7,11 +7,15 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/Ekosik7/Antheia/backend/internal/closet"
 	"github.com/Ekosik7/Antheia/backend/internal/preferences"
 )
 
 func newTestRouter() http.Handler {
-	return NewRouter(Dependencies{Preferences: preferences.NewMemoryRepository()})
+	return NewRouter(Dependencies{
+		Preferences: preferences.NewMemoryRepository(),
+		Closet:      closet.NewMemoryRepository(),
+	})
 }
 
 func serve(t *testing.T, method, path string) *httptest.ResponseRecorder {

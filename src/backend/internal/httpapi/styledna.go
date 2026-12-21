@@ -1,7 +1,6 @@
 package httpapi
 
 import (
-	"encoding/json"
 	"net/http"
 
 	"github.com/Ekosik7/Antheia/backend/internal/preferences"
@@ -33,8 +32,7 @@ func (h styleDNAHandler) put(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var in preferences.Profile
-	if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid_json", "request body must be valid JSON")
+	if !decodeJSON(w, r, &in) {
 		return
 	}
 	p := in.Normalize()

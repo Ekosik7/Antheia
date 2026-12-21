@@ -5,21 +5,33 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/Ekosik7/Antheia/backend/internal/closet"
 	"github.com/Ekosik7/Antheia/backend/internal/preferences"
 )
 
 type Dependencies struct {
 	Preferences preferences.Repository
+	Closet      closet.Repository
 }
 
 func NewRouter(deps Dependencies) http.Handler {
 	styleDNA := styleDNAHandler{repo: deps.Preferences}
+	closetItems := closetHandler{repo: deps.Closet}
 
 	mux := http.NewServeMux()
 	mux.Handle("/health", methods{http.MethodGet: handleHealth})
 	mux.Handle("/api/v1/style-dna", methods{
 		http.MethodGet: styleDNA.get,
 		http.MethodPut: styleDNA.put,
+	})
+	mux.Handle("/api/v1/closet/items", methods{
+		http.MethodGet:  closetItems.list,
+		http.MethodPost: closetItems.create,
+	})
+	mux.Handle("/api/v1/closet/items/{id}", methods{
+		http.MethodGet:    closetItems.get,
+		http.MethodPut:    closetItems.update,
+		http.MethodDelete: closetItems.remove,
 	})
 	mux.HandleFunc("/", handleNotFound)
 	return mux

@@ -9,6 +9,7 @@ import (
 	"os/signal"
 	"time"
 
+	"github.com/Ekosik7/Antheia/backend/internal/closet"
 	"github.com/Ekosik7/Antheia/backend/internal/httpapi"
 	"github.com/Ekosik7/Antheia/backend/internal/preferences"
 )
@@ -25,6 +26,7 @@ func main() {
 		Addr: addr,
 		Handler: httpapi.NewRouter(httpapi.Dependencies{
 			Preferences: preferences.NewMemoryRepository(),
+			Closet:      closet.NewMemoryRepository(),
 		}),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
