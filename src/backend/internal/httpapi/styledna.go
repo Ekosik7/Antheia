@@ -11,10 +11,7 @@ type styleDNAHandler struct {
 }
 
 func (h styleDNAHandler) get(w http.ResponseWriter, r *http.Request) {
-	owner, ok := requireGuest(w, r)
-	if !ok {
-		return
-	}
+	owner := guestFrom(r)
 	p, found, err := h.repo.Get(r.Context(), owner)
 	if err != nil {
 		writeInternalError(w, err)
@@ -27,10 +24,7 @@ func (h styleDNAHandler) get(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h styleDNAHandler) put(w http.ResponseWriter, r *http.Request) {
-	owner, ok := requireGuest(w, r)
-	if !ok {
-		return
-	}
+	owner := guestFrom(r)
 	var in preferences.Profile
 	if !decodeJSON(w, r, &in) {
 		return

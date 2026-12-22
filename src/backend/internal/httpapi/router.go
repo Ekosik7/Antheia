@@ -6,35 +6,40 @@ import (
 	"strings"
 
 	"github.com/Ekosik7/Antheia/backend/internal/closet"
+	"github.com/Ekosik7/Antheia/backend/internal/guests"
 	"github.com/Ekosik7/Antheia/backend/internal/preferences"
 )
 
 type Dependencies struct {
+	Guests      guests.Registry
 	Preferences preferences.Repository
 	Closet      closet.Repository
 }
 
 func NewRouter(deps Dependencies) http.Handler {
+	guestAPI := guestHandler{reg: deps.Guests}
 	styleDNA := styleDNAHandler{repo: deps.Preferences}
 	closetItems := closetHandler{repo: deps.Closet}
+	guestOnly := func(h http.Handler) http.Handler { return requireGuest(deps.Guests, h) }
 
 	mux := http.NewServeMux()
 	mux.Handle("/health", methods{http.MethodGet: handleHealth})
-	mux.Handle("/api/v1/style-dna", methods{
+	mux.Handle("/api/v1/guests", methods{http.MethodPost: guestAPI.create})
+	mux.Handle("/api/v1/style-dna", guestOnly(methods{
 		http.MethodGet: styleDNA.get,
 		http.MethodPut: styleDNA.put,
-	})
-	mux.Handle("/api/v1/closet/items", methods{
+	}))
+	mux.Handle("/api/v1/closet/items", guestOnly(methods{
 		http.MethodGet:  closetItems.list,
 		http.MethodPost: closetItems.create,
-	})
-	mux.Handle("/api/v1/closet/items/{id}", methods{
+	}))
+	mux.Handle("/api/v1/closet/items/{id}", guestOnly(methods{
 		http.MethodGet:    closetItems.get,
 		http.MethodPut:    closetItems.update,
 		http.MethodDelete: closetItems.remove,
-	})
+	}))
 	mux.HandleFunc("/", handleNotFound)
-	return mux
+	return withSecurity(mux)
 }
 
 type methods map[string]http.HandlerFunc

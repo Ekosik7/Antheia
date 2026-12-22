@@ -1,6 +1,8 @@
 package httpapi
 
 import (
+	"errors"
+	"fmt"
 	"net/http"
 
 	"github.com/Ekosik7/Antheia/backend/internal/closet"
@@ -11,10 +13,7 @@ type closetHandler struct {
 }
 
 func (h closetHandler) list(w http.ResponseWriter, r *http.Request) {
-	owner, ok := requireGuest(w, r)
-	if !ok {
-		return
-	}
+	owner := guestFrom(r)
 	items, err := h.repo.List(r.Context(), owner)
 	if err != nil {
 		writeInternalError(w, err)
@@ -24,15 +23,16 @@ func (h closetHandler) list(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h closetHandler) create(w http.ResponseWriter, r *http.Request) {
-	owner, ok := requireGuest(w, r)
-	if !ok {
-		return
-	}
+	owner := guestFrom(r)
 	it, ok := readItem(w, r)
 	if !ok {
 		return
 	}
 	created, err := h.repo.Create(r.Context(), owner, it)
+	if errors.Is(err, closet.ErrLimitReached) {
+		writeError(w, http.StatusConflict, "closet_full", fmt.Sprintf("a closet can hold at most %d items", closet.MaxItemsPerOwner))
+		return
+	}
 	if err != nil {
 		writeInternalError(w, err)
 		return
@@ -41,10 +41,7 @@ func (h closetHandler) create(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h closetHandler) get(w http.ResponseWriter, r *http.Request) {
-	owner, ok := requireGuest(w, r)
-	if !ok {
-		return
-	}
+	owner := guestFrom(r)
 	it, found, err := h.repo.Get(r.Context(), owner, r.PathValue("id"))
 	if err != nil {
 		writeInternalError(w, err)
@@ -58,10 +55,7 @@ func (h closetHandler) get(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h closetHandler) update(w http.ResponseWriter, r *http.Request) {
-	owner, ok := requireGuest(w, r)
-	if !ok {
-		return
-	}
+	owner := guestFrom(r)
 	it, ok := readItem(w, r)
 	if !ok {
 		return
@@ -80,10 +74,7 @@ func (h closetHandler) update(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h closetHandler) remove(w http.ResponseWriter, r *http.Request) {
-	owner, ok := requireGuest(w, r)
-	if !ok {
-		return
-	}
+	owner := guestFrom(r)
 	found, err := h.repo.Delete(r.Context(), owner, r.PathValue("id"))
 	if err != nil {
 		writeInternalError(w, err)

@@ -10,11 +10,6 @@ import (
 	"github.com/Ekosik7/Antheia/backend/internal/preferences"
 )
 
-const (
-	guestA = "guest-aaaa-1111"
-	guestB = "guest-bbbb-2222"
-)
-
 func call(t *testing.T, h http.Handler, method, guest, body string) *httptest.ResponseRecorder {
 	t.Helper()
 	req := httptest.NewRequest(method, "/api/v1/style-dna", strings.NewReader(body))
@@ -39,13 +34,15 @@ func TestStyleDNARequiresGuestID(t *testing.T) {
 	h := newTestRouter()
 
 	rec := call(t, h, http.MethodGet, "", "")
-	if rec.Code != http.StatusBadRequest || decodeError(t, rec).Code != "missing_guest_id" {
+	if rec.Code != http.StatusUnauthorized || decodeError(t, rec).Code != "missing_guest_id" {
 		t.Fatalf("missing guest: status=%d", rec.Code)
 	}
 
-	rec = call(t, h, http.MethodGet, "bad id!", "")
-	if rec.Code != http.StatusBadRequest || decodeError(t, rec).Code != "invalid_guest_id" {
-		t.Fatalf("invalid guest: status=%d", rec.Code)
+	for _, id := range []string{"bad id!", "guest-aaaa-1111", "cccccccccccccccccccccccccccccccc"} {
+		rec = call(t, h, http.MethodGet, id, "")
+		if rec.Code != http.StatusUnauthorized || decodeError(t, rec).Code != "invalid_guest_id" {
+			t.Fatalf("guest %q: status=%d", id, rec.Code)
+		}
 	}
 }
 

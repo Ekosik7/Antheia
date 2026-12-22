@@ -2,6 +2,7 @@ package closet
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"testing"
 )
@@ -87,6 +88,23 @@ func TestMemoryRepositoryCRUD(t *testing.T) {
 	}
 	if found, _ := repo.Delete(ctx, "guest-a", first.ID); found {
 		t.Fatal("second delete must report not found")
+	}
+}
+
+func TestMemoryRepositoryStopsAtItemLimit(t *testing.T) {
+	ctx := context.Background()
+	repo := NewMemoryRepository()
+	for i := 0; i < MaxItemsPerOwner; i++ {
+		if _, err := repo.Create(ctx, "guest-a", validItem()); err != nil {
+			t.Fatalf("create %d: %v", i, err)
+		}
+	}
+
+	if _, err := repo.Create(ctx, "guest-a", validItem()); !errors.Is(err, ErrLimitReached) {
+		t.Fatalf("err = %v, want ErrLimitReached", err)
+	}
+	if _, err := repo.Create(ctx, "guest-b", validItem()); err != nil {
+		t.Fatalf("limit must be per owner, got %v", err)
 	}
 }
 

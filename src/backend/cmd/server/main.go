@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/Ekosik7/Antheia/backend/internal/closet"
+	"github.com/Ekosik7/Antheia/backend/internal/guests"
 	"github.com/Ekosik7/Antheia/backend/internal/httpapi"
 	"github.com/Ekosik7/Antheia/backend/internal/preferences"
 )
@@ -25,6 +26,7 @@ func main() {
 	srv := &http.Server{
 		Addr: addr,
 		Handler: httpapi.NewRouter(httpapi.Dependencies{
+			Guests:      guests.NewMemoryRegistry(guests.DefaultMaxGuests),
 			Preferences: preferences.NewMemoryRepository(),
 			Closet:      closet.NewMemoryRepository(),
 		}),

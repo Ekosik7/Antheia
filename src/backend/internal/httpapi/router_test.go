@@ -8,11 +8,21 @@ import (
 	"testing"
 
 	"github.com/Ekosik7/Antheia/backend/internal/closet"
+	"github.com/Ekosik7/Antheia/backend/internal/guests"
 	"github.com/Ekosik7/Antheia/backend/internal/preferences"
 )
 
+const (
+	guestA = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+	guestB = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+)
+
 func newTestRouter() http.Handler {
+	reg := guests.NewMemoryRegistry(guests.DefaultMaxGuests)
+	reg.Add(guestA)
+	reg.Add(guestB)
 	return NewRouter(Dependencies{
+		Guests:      reg,
 		Preferences: preferences.NewMemoryRepository(),
 		Closet:      closet.NewMemoryRepository(),
 	})

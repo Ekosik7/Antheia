@@ -2,9 +2,14 @@ package httpapi
 
 import (
 	"encoding/json"
+	"errors"
+	"io"
 	"log"
 	"net/http"
+	"strings"
 )
+
+const maxBodyBytes = 64 << 10
 
 type ErrorBody struct {
 	Error ErrorDetail `json:"error"`
@@ -37,11 +42,36 @@ func writeFieldErrors(w http.ResponseWriter, fields map[string]string) {
 }
 
 func decodeJSON(w http.ResponseWriter, r *http.Request, v any) bool {
-	if err := json.NewDecoder(r.Body).Decode(v); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid_json", "request body must be valid JSON")
+	r.Body = http.MaxBytesReader(w, r.Body, maxBodyBytes)
+	dec := json.NewDecoder(r.Body)
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(v); err != nil {
+		writeDecodeError(w, err)
+		return false
+	}
+	if err := dec.Decode(&struct{}{}); !errors.Is(err, io.EOF) {
+		var tooLarge *http.MaxBytesError
+		if errors.As(err, &tooLarge) {
+			writeDecodeError(w, err)
+			return false
+		}
+		writeError(w, http.StatusBadRequest, "invalid_json", "request body must contain a single JSON object")
 		return false
 	}
 	return true
+}
+
+func writeDecodeError(w http.ResponseWriter, err error) {
+	var tooLarge *http.MaxBytesError
+	if errors.As(err, &tooLarge) {
+		writeError(w, http.StatusRequestEntityTooLarge, "body_too_large", "request body is too large")
+		return
+	}
+	if field, ok := strings.CutPrefix(err.Error(), "json: unknown field "); ok {
+		writeError(w, http.StatusBadRequest, "unknown_field", "request body contains unknown field "+field)
+		return
+	}
+	writeError(w, http.StatusBadRequest, "invalid_json", "request body must be valid JSON")
 }
 
 func writeInternalError(w http.ResponseWriter, err error) {

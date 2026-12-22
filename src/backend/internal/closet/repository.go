@@ -2,12 +2,16 @@ package closet
 
 import (
 	"context"
-	"crypto/rand"
-	"encoding/hex"
-	"fmt"
+	"errors"
 	"sort"
 	"sync"
+
+	"github.com/Ekosik7/Antheia/backend/internal/ids"
 )
+
+const MaxItemsPerOwner = 200
+
+var ErrLimitReached = errors.New("closet: item limit reached")
 
 type Repository interface {
 	List(ctx context.Context, ownerID string) ([]Item, error)
@@ -49,7 +53,7 @@ func (m *MemoryRepository) List(_ context.Context, ownerID string) ([]Item, erro
 }
 
 func (m *MemoryRepository) Create(_ context.Context, ownerID string, it Item) (Item, error) {
-	id, err := newID()
+	id, err := ids.New()
 	if err != nil {
 		return Item{}, err
 	}
@@ -58,6 +62,9 @@ func (m *MemoryRepository) Create(_ context.Context, ownerID string, it Item) (I
 
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	if len(m.items[ownerID]) >= MaxItemsPerOwner {
+		return Item{}, ErrLimitReached
+	}
 	if m.items[ownerID] == nil {
 		m.items[ownerID] = make(map[string]entry)
 	}
@@ -101,12 +108,4 @@ func (m *MemoryRepository) Delete(_ context.Context, ownerID, itemID string) (bo
 func clone(it Item) Item {
 	it.Colors = append([]string(nil), it.Colors...)
 	return it
-}
-
-func newID() (string, error) {
-	b := make([]byte, 16)
-	if _, err := rand.Read(b); err != nil {
-		return "", fmt.Errorf("closet: generate id: %w", err)
-	}
-	return hex.EncodeToString(b), nil
 }
