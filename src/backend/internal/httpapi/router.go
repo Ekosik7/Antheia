@@ -1,0 +1,62 @@
+package httpapi
+
+import (
+	"net/http"
+	"sort"
+	"strings"
+
+	"github.com/Ekosik7/Antheia/backend/internal/closet"
+	"github.com/Ekosik7/Antheia/backend/internal/preferences"
+)
+
+type Dependencies struct {
+	Preferences preferences.Repository
+	Closet      closet.Repository
+}
+
+func NewRouter(deps Dependencies) http.Handler {
+	styleDNA := styleDNAHandler{repo: deps.Preferences}
+	closetItems := closetHandler{repo: deps.Closet}
+
+	mux := http.NewServeMux()
+	mux.Handle("/health", methods{http.MethodGet: handleHealth})
+	mux.Handle("/api/v1/style-dna", methods{
+		http.MethodGet: styleDNA.get,
+		http.MethodPut: styleDNA.put,
+	})
+	mux.Handle("/api/v1/closet/items", methods{
+		http.MethodGet:  closetItems.list,
+		http.MethodPost: closetItems.create,
+	})
+	mux.Handle("/api/v1/closet/items/{id}", methods{
+		http.MethodGet:    closetItems.get,
+		http.MethodPut:    closetItems.update,
+		http.MethodDelete: closetItems.remove,
+	})
+	mux.HandleFunc("/", handleNotFound)
+	return mux
+}
+
+type methods map[string]http.HandlerFunc
+
+func (m methods) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if h, ok := m[r.Method]; ok {
+		h(w, r)
+		return
+	}
+	allowed := make([]string, 0, len(m))
+	for method := range m {
+		allowed = append(allowed, method)
+	}
+	sort.Strings(allowed)
+	w.Header().Set("Allow", strings.Join(allowed, ", "))
+	writeError(w, http.StatusMethodNotAllowed, "method_not_allowed", "method not allowed")
+}
+
+func handleHealth(w http.ResponseWriter, _ *http.Request) {
+	writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
+}
+
+func handleNotFound(w http.ResponseWriter, _ *http.Request) {
+	writeError(w, http.StatusNotFound, "not_found", "route not found")
+}
