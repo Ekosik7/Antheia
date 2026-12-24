@@ -71,3 +71,6 @@
   .methodIcon { width: 46px; height: 46px; border-radius: 14px; }
   .shade { inset: 0; }
 }
+
+.withPreview { padding-top: max(16px, calc((100dvh - 940px) / 2)); }
+.withPreview figure img { max-height: min(250px, 35svh); }

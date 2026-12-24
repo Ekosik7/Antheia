@@ -6,6 +6,7 @@ interface UIActions {
   toggleFavorite: (id: string) => void;
   openAdd: () => void;
   addOpen: boolean;
+  closetVersion: number;
 }
 
 export const UIContext = createContext<UIActions | null>(null);

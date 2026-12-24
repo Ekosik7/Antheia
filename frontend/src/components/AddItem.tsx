@@ -4,6 +4,7 @@ import { useData } from '../app/useData';
 import { findProductByLink, getItemOptions, previewPhoto, searchProducts } from '../services/addItem';
 import type { ItemMethod, ItemPreview } from '../types/addItem';
 import type { Product } from '../types/shop';
+import { ClosetItemForm } from './ClosetItemForm';
 import { LoadStatus } from './UI';
 import styles from './AddItem.module.css';
 
@@ -25,7 +26,7 @@ function stopCamera(stream: MediaStream | null) {
   stream?.getTracks().forEach((track) => track.stop());
 }
 
-export function AddItem({ onClose }: { onClose: () => void }) {
+export function AddItem({ onClose, onSaved }: { onClose: () => void; onSaved: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const video = useRef<HTMLVideoElement>(null);
@@ -41,6 +42,7 @@ export function AddItem({ onClose }: { onClose: () => void }) {
   const [cameraReady, setCameraReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     const node = dialog.current;
@@ -170,14 +172,14 @@ export function AddItem({ onClose }: { onClose: () => void }) {
   }
 
   function closeFromBackdrop(event: MouseEvent<HTMLDialogElement>) {
-    if (event.target === event.currentTarget && backdropPress.current) onClose();
+    if (!saving && event.target === event.currentTarget && backdropPress.current) onClose();
   }
 
   const current = options?.find((option) => option.method === view);
 
   return (
-    <dialog ref={dialog} className={styles.overlay} aria-labelledby="add-item-title"
-      onCancel={(event) => { event.preventDefault(); onClose(); }}
+    <dialog ref={dialog} className={styles.overlay + (preview ? ' ' + styles.withPreview : '')} aria-labelledby="add-item-title"
+      onCancel={(event) => { event.preventDefault(); if (!saving) onClose(); }}
       onPointerDown={(event) => { backdropPress.current = event.target === event.currentTarget; }}
       onClick={closeFromBackdrop}>
       <div className={styles.shade} aria-hidden="true" />
@@ -186,7 +188,7 @@ export function AddItem({ onClose }: { onClose: () => void }) {
           <h2 id="add-item-title">Add new Item</h2>
           <p>Choose the way that suits you best</p>
         </div>
-        <input ref={fileInput} hidden type="file" accept=".jpg,.jpeg,.png,.heic,image/jpeg,image/png,image/heic"
+        <input ref={fileInput} hidden type="file" disabled={saving} accept=".jpg,.jpeg,.png,.heic,image/jpeg,image/png,image/heic"
           onChange={(event) => {
             const file = event.currentTarget.files?.[0];
             event.currentTarget.value = '';
@@ -210,11 +212,11 @@ export function AddItem({ onClose }: { onClose: () => void }) {
             <h3>{current?.title}</h3>
             {(view === 'link' || view === 'search') && (
               <form className={styles.lookup} onSubmit={lookup}>
-                <input type={view === 'link' ? 'url' : 'search'} value={query}
+                <input disabled={saving} type={view === 'link' ? 'url' : 'search'} value={query}
                   placeholder={view === 'link' ? 'https://…' : 'Search products'}
                   aria-label={view === 'link' ? 'Product link' : 'Search products'}
                   onChange={(event) => setQuery(event.target.value)} required />
-                <button type="submit" disabled={busy}>{view === 'link' ? 'Preview' : 'Search'}</button>
+                <button type="submit" disabled={busy || saving}>{view === 'link' ? 'Preview' : 'Search'}</button>
               </form>
             )}
             {view === 'camera' && stream && <>
@@ -241,10 +243,11 @@ export function AddItem({ onClose }: { onClose: () => void }) {
                 <figcaption>{preview.product.name} · {preview.product.brand}</figcaption>
               </figure>
             )}
+            {preview && <ClosetItemForm saving={saving} onSaving={setSaving} onSaved={onSaved} />}
             <div className={styles.detailActions}>
-              {((view === 'camera' && error) || view === 'upload') && <button type="button" data-action
+              {((view === 'camera' && error) || view === 'upload') && <button type="button" data-action disabled={saving}
                 onClick={() => fileInput.current?.click()}>Choose a photo</button>}
-              <button type="button" data-action onClick={() => reset('options')}>Back</button>
+              <button type="button" data-action disabled={saving} onClick={() => reset('options')}>Back</button>
             </div>
           </div>
         )}

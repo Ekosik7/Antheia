@@ -29,6 +29,7 @@ export function App() {
   const { pathname } = useLocation();
   const [toast, setToast] = useState('');
   const [addOpen, setAddOpen] = useState(false);
+  const [closetVersion, setClosetVersion] = useState(0);
   const addTrigger = useRef<HTMLElement | null>(null);
   const toastTimer = useRef(0);
   const [favorites, setFavorites] = useState<string[]>([]);
@@ -75,7 +76,7 @@ export function App() {
   }
 
   return (
-    <UIContext.Provider value={{ notify, favorites, toggleFavorite, openAdd, addOpen }}>
+    <UIContext.Provider value={{ notify, favorites, toggleFavorite, openAdd, addOpen, closetVersion }}>
       <Routes>
         <Route element={<Shell />}>
           <Route index element={<StyleDNA />} />
@@ -89,7 +90,11 @@ export function App() {
         <Route path='color-style/bold' element={<ColorBold />} />
         <Route path='*' element={<Navigate to='/' replace />} />
       </Routes>
-      {addOpen && <AddItem onClose={closeAdd} />}
+      {addOpen && <AddItem onClose={closeAdd} onSaved={() => {
+        setClosetVersion((version) => version + 1);
+        closeAdd();
+        notify('Item saved.');
+      }} />}
       <div className={styles.toastSlot} role="status">
         {toast && <div className={styles.toast}>{toast}</div>}
       </div>

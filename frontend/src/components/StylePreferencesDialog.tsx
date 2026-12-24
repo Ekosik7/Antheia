@@ -48,6 +48,16 @@ export function StylePreferencesDialog({ preferences, onClose, onSaved }: Props)
     if (event.target === event.currentTarget) close();
   }
 
+  function updateDraft(field: string, update: (profile: StylePreferences) => StylePreferences) {
+    setDraft(update);
+    setErrors((current) => ({
+      ...current,
+      [field]: '',
+      ...(field === 'preferredColors' ? { dislikedColors: '' } : {}),
+    }));
+    setMessage('');
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submitting.current) return;
@@ -75,25 +85,27 @@ export function StylePreferencesDialog({ preferences, onClose, onSaved }: Props)
       <div className={styles.panel}>
         <h2 id="preferences-title">Style preferences</h2>
         <form className={formStyles.form} onSubmit={submit} noValidate aria-busy={saving}>
-          <ListField label="Styles" addLabel="Add style" limit={20} values={draft.styles} error={errors.styles}
-            onChange={(value) => setDraft((profile) => ({ ...profile, styles: value }))} />
-          <ListField label="Preferred colors" addLabel="Add preferred color" limit={20} values={draft.preferredColors}
-            error={errors.preferredColors} onChange={(value) => setDraft((profile) => ({ ...profile, preferredColors: value }))} />
-          <ListField label="Disliked colors" addLabel="Add disliked color" limit={20} values={draft.dislikedColors}
-            error={errors.dislikedColors} onChange={(value) => setDraft((profile) => ({ ...profile, dislikedColors: value }))} />
-          <div className={formStyles.grid}>
-            {sizeFields.map(({ label, field }) => (
-              <TextField key={field} label={label} value={draft.sizes[field]} error={errors['sizes.' + field]}
-                onChange={(value) => setDraft((profile) => ({ ...profile, sizes: { ...profile.sizes, [field]: value } }))} />
-            ))}
-          </div>
-          <TextField label="Region" value={draft.region} error={errors.region}
-            onChange={(value) => setDraft((profile) => ({ ...profile, region: value }))} />
-          {message && <p className={formStyles.error} role="alert">{message}</p>}
-          <div className={formStyles.actions}>
-            <button className={formStyles.submit} type="submit" data-action disabled={saving}>{saving ? 'Saving…' : 'Save preferences'}</button>
-            <button className={formStyles.cancel} type="button" data-action disabled={saving} onClick={close}>Cancel</button>
-          </div>
+          <fieldset className={formStyles.controls} disabled={saving}>
+            <ListField label="Styles" addLabel="Add style" limit={20} values={draft.styles} error={errors.styles}
+              onChange={(value) => updateDraft('styles', (profile) => ({ ...profile, styles: value }))} />
+            <ListField label="Preferred colors" addLabel="Add preferred color" limit={20} values={draft.preferredColors}
+              error={errors.preferredColors} onChange={(value) => updateDraft('preferredColors', (profile) => ({ ...profile, preferredColors: value }))} />
+            <ListField label="Disliked colors" addLabel="Add disliked color" limit={20} values={draft.dislikedColors}
+              error={errors.dislikedColors} onChange={(value) => updateDraft('dislikedColors', (profile) => ({ ...profile, dislikedColors: value }))} />
+            <div className={formStyles.grid}>
+              {sizeFields.map(({ label, field }) => (
+                <TextField key={field} label={label} value={draft.sizes[field]} error={errors['sizes.' + field]}
+                  onChange={(value) => updateDraft('sizes.' + field, (profile) => ({ ...profile, sizes: { ...profile.sizes, [field]: value } }))} />
+              ))}
+            </div>
+            <TextField label="Region" value={draft.region} error={errors.region}
+              onChange={(value) => updateDraft('region', (profile) => ({ ...profile, region: value }))} />
+            {message && <p className={formStyles.error} role="alert">{message}</p>}
+            <div className={formStyles.actions}>
+              <button className={formStyles.submit} type="submit" data-action disabled={saving}>{saving ? 'Saving…' : 'Save preferences'}</button>
+              <button className={formStyles.cancel} type="button" data-action disabled={saving} onClick={close}>Cancel</button>
+            </div>
+          </fieldset>
         </form>
       </div>
     </dialog>

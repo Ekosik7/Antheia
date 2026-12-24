@@ -8,8 +8,8 @@ import styles from './MyCloset.module.css';
 
 export function MyCloset() {
   const { data: layout } = useData(getClosetLayout);
-  const { data: items, failed, reload } = useData(getClosetItems);
-  const { openAdd, notify } = useUI();
+  const { openAdd, notify, closetVersion } = useUI();
+  const { data: items, failed, reload } = useData(getClosetItems, closetVersion);
   const [tab, setTab] = useState<ClosetTab>('Everyday');
   const outfits = layout?.outfits.filter((outfit) => outfit.tab === tab);
   const counts: Record<ClosetCategory, number> = { top: 0, bottom: 0, dress: 0, shoes: 0 };
