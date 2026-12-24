@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/Ekosik7/Antheia/backend/internal/closet"
+	"github.com/Ekosik7/Antheia/backend/internal/consent"
 	"github.com/Ekosik7/Antheia/backend/internal/guests"
 	"github.com/Ekosik7/Antheia/backend/internal/preferences"
 )
@@ -25,6 +26,7 @@ func newTestRouter() http.Handler {
 		Guests:      reg,
 		Preferences: preferences.NewMemoryRepository(),
 		Closet:      closet.NewMemoryRepository(),
+		Consent:     consent.NewMemoryRepository(),
 	})
 }
 

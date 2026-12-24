@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/Ekosik7/Antheia/backend/internal/closet"
+	"github.com/Ekosik7/Antheia/backend/internal/consent"
 	"github.com/Ekosik7/Antheia/backend/internal/guests"
 	"github.com/Ekosik7/Antheia/backend/internal/httpapi"
 	"github.com/Ekosik7/Antheia/backend/internal/preferences"
@@ -29,6 +30,7 @@ func main() {
 			Guests:      guests.NewMemoryRegistry(guests.DefaultMaxGuests),
 			Preferences: preferences.NewMemoryRepository(),
 			Closet:      closet.NewMemoryRepository(),
+			Consent:     consent.NewMemoryRepository(),
 		}),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
