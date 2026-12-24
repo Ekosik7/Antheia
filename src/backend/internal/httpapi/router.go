@@ -50,7 +50,12 @@ func NewRouter(deps Dependencies) http.Handler {
 		http.MethodPut: photoConsent.put,
 	}))
 	mux.Handle("/api/v1/photos", guestOnly(methods{
+		http.MethodGet:  photoUploads.list,
 		http.MethodPost: photoUploads.upload,
+	}))
+	mux.Handle("/api/v1/photos/{id}", guestOnly(methods{
+		http.MethodGet:    photoUploads.get,
+		http.MethodDelete: photoUploads.remove,
 	}))
 	mux.HandleFunc("/", handleNotFound)
 	return withSecurity(mux)

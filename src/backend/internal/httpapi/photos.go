@@ -54,6 +54,45 @@ func (h photoHandler) upload(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+func (h photoHandler) list(w http.ResponseWriter, r *http.Request) {
+	list, err := h.repo.List(r.Context(), guestFrom(r))
+	if err != nil {
+		writeInternalError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string][]photos.Photo{"photos": list})
+}
+
+func (h photoHandler) get(w http.ResponseWriter, r *http.Request) {
+	p, found, err := h.repo.Get(r.Context(), guestFrom(r), r.PathValue("id"))
+	if err != nil {
+		writeInternalError(w, err)
+		return
+	}
+	if !found {
+		writePhotoNotFound(w)
+		return
+	}
+	writeJSON(w, http.StatusOK, p)
+}
+
+func (h photoHandler) remove(w http.ResponseWriter, r *http.Request) {
+	deleted, err := h.repo.Delete(r.Context(), guestFrom(r), r.PathValue("id"))
+	if err != nil {
+		writeInternalError(w, err)
+		return
+	}
+	if !deleted {
+		writePhotoNotFound(w)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func writePhotoNotFound(w http.ResponseWriter) {
+	writeError(w, http.StatusNotFound, "photo_not_found", "photo not found")
+}
+
 func writePhotoError(w http.ResponseWriter, err error) {
 	switch {
 	case errors.Is(err, photos.ErrFileTooLarge):
