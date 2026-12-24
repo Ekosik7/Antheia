@@ -5,7 +5,7 @@ The local Figma export contains the exact canvas referenced by node `47:3959`. T
 ## Style DNA
 
 - “Today, October 18”, “Astana · 8°C” and the initial 12 favorites are fixture values. The favorite count includes any additional selections made in this browser.
-- Style preferences and body type show “Coming soon” on activation. The Color type tile and “COLOR & STYLE →” open the same prototype flow.
+- The Style Preferences tile opens the editor for the current guest. Body type shows “Coming soon” on activation. The Color type tile and “COLOR & STYLE →” open the same prototype flow.
 - The browser renders local Inter and system fallbacks for the Figma text glyphs. Glyph outlines, text antialiasing and image resampling can differ slightly from the Figma PNG.
 
 ## My Shop
@@ -22,7 +22,7 @@ The local Figma export contains the exact canvas referenced by node `47:3959`. T
 
 ## My Closet
 
-- The progress card stays at 7 / 20 in the fixture. Category totals (4, 3, 2 and 2) and outfit-tab totals (3, 2 and 4) are separate labels copied from Figma.
+- The prototype fixture shows 7 / 20 and category totals of 4, 3, 2 and 2. In the integrated screen, the numerator and supported categories use the Go item list. “ITEMS UPLOADED” remains the design label and counts metadata records. The goal of 20, the Accessories count and outfit-tab totals (3, 2 and 4) are fixture values.
 - Only the “Cream tailored set” outfit is drawn. “Weekend” and “Work” switch to an empty state. The solid lilac tile in the Everyday outfit is intentional.
 - The main “ADD ITEM” button opens Add Item. Category details and “Open outfit” have no linked frame and show “Coming soon”.
 
@@ -30,7 +30,7 @@ The local Figma export contains the exact canvas referenced by node `47:3959`. T
 
 - When opened from any section, the modal uses the prototype's active Add Item navigation and dimmed My Shop shell. The underlying section and its state are restored on dismissal. The frame has no close glyph.
 - Upload and camera capture open a local preview in the same modal. Search and product-link preview use only the four known catalog fixtures. A valid product link is matched by fixture slug or known store domain and is never opened or fetched.
-- Progress and category counts are the original fixture. Previewing an item does not alter them. Returning to the method list or closing the modal discards previews and stops any active camera stream.
+- After preview, Item details accepts the four metadata fields from the Go API. Saving refreshes the live wardrobe totals. Photos remain local. Returning to the method list or closing the modal discards previews and stops any active camera stream.
 
 ## Color & Style
 
