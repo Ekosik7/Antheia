@@ -186,8 +186,127 @@ func TestPhotoUploadIsProtected(t *testing.T) {
 	if rec := upload(t, h, "cccccccccccccccccccccccccccccccc", data); rec.Code != http.StatusUnauthorized {
 		t.Fatalf("unknown guest: status=%d", rec.Code)
 	}
-	rec := send(t, h, http.MethodGet, photosPath, guestA, "")
-	if rec.Code != http.StatusMethodNotAllowed || rec.Header().Get("Allow") != http.MethodPost {
-		t.Fatalf("GET: status=%d Allow=%q", rec.Code, rec.Header().Get("Allow"))
+	rec := send(t, h, http.MethodPut, photosPath, guestA, "")
+	if rec.Code != http.StatusMethodNotAllowed || rec.Header().Get("Allow") != "GET, POST" {
+		t.Fatalf("PUT: status=%d Allow=%q", rec.Code, rec.Header().Get("Allow"))
+	}
+	rec = send(t, h, http.MethodPut, photosPath+"/x", guestA, "")
+	if rec.Code != http.StatusMethodNotAllowed || rec.Header().Get("Allow") != "DELETE, GET" {
+		t.Fatalf("PUT item: status=%d Allow=%q", rec.Code, rec.Header().Get("Allow"))
+	}
+}
+
+func uploadOK(t *testing.T, h http.Handler, guest string) photos.Photo {
+	t.Helper()
+	rec := upload(t, h, guest, encodeTestImage(t, "jpeg"))
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("upload: status=%d body=%s", rec.Code, rec.Body.String())
+	}
+	var p photos.Photo
+	if err := json.Unmarshal(rec.Body.Bytes(), &p); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	return p
+}
+
+func samePhoto(a, b photos.Photo) bool {
+	return a.ID == b.ID && a.Format == b.Format && a.Width == b.Width && a.Height == b.Height && a.Size == b.Size && a.CreatedAt.Equal(b.CreatedAt) && a.Data == nil && b.Data == nil
+}
+
+func listPhotos(t *testing.T, h http.Handler, guest string) []photos.Photo {
+	t.Helper()
+	rec := send(t, h, http.MethodGet, photosPath, guest, "")
+	if rec.Code != http.StatusOK {
+		t.Fatalf("list: status=%d body=%s", rec.Code, rec.Body.String())
+	}
+	if strings.Contains(rec.Body.String(), "data") {
+		t.Fatalf("list must not contain photo bytes: %s", rec.Body.String())
+	}
+	var out struct {
+		Photos []photos.Photo `json:"photos"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &out); err != nil || out.Photos == nil {
+		t.Fatalf("decode list: %v body=%s", err, rec.Body.String())
+	}
+	return out.Photos
+}
+
+func TestPhotoListAndGet(t *testing.T) {
+	h := newTestRouter()
+	grantConsent(t, h, guestA)
+
+	if list := listPhotos(t, h, guestA); len(list) != 0 {
+		t.Fatalf("new guest list = %+v", list)
+	}
+	p := uploadOK(t, h, guestA)
+	list := listPhotos(t, h, guestA)
+	if len(list) != 1 || !samePhoto(list[0], p) {
+		t.Fatalf("list = %+v, want %+v", list, p)
+	}
+
+	rec := send(t, h, http.MethodGet, photosPath+"/"+p.ID, guestA, "")
+	if rec.Code != http.StatusOK || strings.Contains(rec.Body.String(), "data") {
+		t.Fatalf("get: status=%d body=%s", rec.Code, rec.Body.String())
+	}
+	var got photos.Photo
+	json.Unmarshal(rec.Body.Bytes(), &got)
+	if !samePhoto(got, p) {
+		t.Fatalf("get = %+v, want %+v", got, p)
+	}
+}
+
+func TestPhotoDelete(t *testing.T) {
+	h := newTestRouter()
+	grantConsent(t, h, guestA)
+	p := uploadOK(t, h, guestA)
+
+	rec := send(t, h, http.MethodDelete, photosPath+"/"+p.ID, guestA, "")
+	if rec.Code != http.StatusNoContent || rec.Body.Len() != 0 {
+		t.Fatalf("delete: status=%d body=%s", rec.Code, rec.Body.String())
+	}
+	for _, method := range []string{http.MethodGet, http.MethodDelete} {
+		rec := send(t, h, method, photosPath+"/"+p.ID, guestA, "")
+		if rec.Code != http.StatusNotFound || decodeError(t, rec).Code != "photo_not_found" {
+			t.Fatalf("%s after delete: status=%d body=%s", method, rec.Code, rec.Body.String())
+		}
+	}
+	if list := listPhotos(t, h, guestA); len(list) != 0 {
+		t.Fatalf("list after delete = %+v", list)
+	}
+}
+
+func TestPhotoDeleteFreesGuestLimit(t *testing.T) {
+	h := newTestRouter()
+	grantConsent(t, h, guestA)
+	var last photos.Photo
+	for i := 0; i < photos.MaxPhotosPerOwner; i++ {
+		last = uploadOK(t, h, guestA)
+	}
+	send(t, h, http.MethodDelete, photosPath+"/"+last.ID, guestA, "")
+	uploadOK(t, h, guestA)
+}
+
+func TestPhotoAccessIsPerGuest(t *testing.T) {
+	h := newTestRouter()
+	grantConsent(t, h, guestA)
+	p := uploadOK(t, h, guestA)
+
+	for _, method := range []string{http.MethodGet, http.MethodDelete} {
+		other := send(t, h, method, photosPath+"/"+p.ID, guestB, "")
+		missing := send(t, h, method, photosPath+"/"+strings.Repeat("0", 32), guestB, "")
+		if other.Code != http.StatusNotFound || other.Body.String() != missing.Body.String() {
+			t.Fatalf("%s by other guest: status=%d body=%s", method, other.Code, other.Body.String())
+		}
+	}
+	if list := listPhotos(t, h, guestB); len(list) != 0 {
+		t.Fatalf("guest B sees guest A photos: %+v", list)
+	}
+	if rec := send(t, h, http.MethodGet, photosPath+"/"+p.ID, guestA, ""); rec.Code != http.StatusOK {
+		t.Fatalf("owner photo gone after other guest attempts: status=%d", rec.Code)
+	}
+	for _, method := range []string{http.MethodGet, http.MethodDelete} {
+		if rec := send(t, h, method, photosPath+"/"+p.ID, "", ""); rec.Code != http.StatusUnauthorized {
+			t.Fatalf("%s without guest: status=%d", method, rec.Code)
+		}
 	}
 }

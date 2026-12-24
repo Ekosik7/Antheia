@@ -3,6 +3,7 @@ package photos
 import (
 	"context"
 	"errors"
+	"sort"
 	"sync"
 	"time"
 
@@ -32,6 +33,8 @@ type Photo struct {
 type Repository interface {
 	Create(ctx context.Context, ownerID string, p Photo) (Photo, error)
 	Get(ctx context.Context, ownerID, photoID string) (Photo, bool, error)
+	List(ctx context.Context, ownerID string) ([]Photo, error)
+	Delete(ctx context.Context, ownerID, photoID string) (bool, error)
 }
 
 type MemoryRepository struct {
@@ -78,6 +81,39 @@ func (m *MemoryRepository) Get(_ context.Context, ownerID, photoID string) (Phot
 		return Photo{}, false, nil
 	}
 	return clone(p), true, nil
+}
+
+func (m *MemoryRepository) List(_ context.Context, ownerID string) ([]Photo, error) {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+	list := make([]Photo, 0, len(m.photos[ownerID]))
+	for _, p := range m.photos[ownerID] {
+		p.Data = nil
+		list = append(list, p)
+	}
+	sort.Slice(list, func(i, j int) bool {
+		if !list[i].CreatedAt.Equal(list[j].CreatedAt) {
+			return list[i].CreatedAt.Before(list[j].CreatedAt)
+		}
+		return list[i].ID < list[j].ID
+	})
+	return list, nil
+}
+
+func (m *MemoryRepository) Delete(_ context.Context, ownerID, photoID string) (bool, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	p, ok := m.photos[ownerID][photoID]
+	if !ok {
+		return false, nil
+	}
+	clear(p.Data)
+	delete(m.photos[ownerID], photoID)
+	if len(m.photos[ownerID]) == 0 {
+		delete(m.photos, ownerID)
+	}
+	m.totalBytes -= p.Size
+	return true, nil
 }
 
 func clone(p Photo) Photo {

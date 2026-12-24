@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"testing"
+	"time"
 )
 
 func TestLoadReturnsValidatedBytes(t *testing.T) {
@@ -72,5 +73,60 @@ func TestStoreLimits(t *testing.T) {
 	}
 	if _, err := small.Create(ctx, "guest-b", Photo{Data: make([]byte, 3)}); !errors.Is(err, ErrStorageFull) {
 		t.Fatalf("err = %v, want ErrStorageFull", err)
+	}
+}
+
+func TestStoreListHidesDataAndKeepsOrder(t *testing.T) {
+	ctx := context.Background()
+	repo := NewMemoryRepository(DefaultMaxTotalBytes)
+	base := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	second, _ := repo.Create(ctx, "guest-a", Photo{Data: []byte{2}, CreatedAt: base.Add(time.Minute)})
+	first, _ := repo.Create(ctx, "guest-a", Photo{Data: []byte{1}, CreatedAt: base})
+	repo.Create(ctx, "guest-b", Photo{Data: []byte{3}, CreatedAt: base})
+
+	list, err := repo.List(ctx, "guest-a")
+	if err != nil || len(list) != 2 || list[0].ID != first.ID || list[1].ID != second.ID {
+		t.Fatalf("list = %+v err=%v", list, err)
+	}
+	for _, p := range list {
+		if p.Data != nil {
+			t.Fatal("list must not return photo bytes")
+		}
+	}
+	if empty, _ := repo.List(ctx, "guest-c"); empty == nil || len(empty) != 0 {
+		t.Fatalf("empty list = %#v", empty)
+	}
+}
+
+func TestStoreDelete(t *testing.T) {
+	ctx := context.Background()
+	repo := NewMemoryRepository(10)
+	created, _ := repo.Create(ctx, "guest-a", Photo{Data: []byte{7, 7, 7, 7, 7, 7, 7, 7}})
+	stored := repo.photos["guest-a"][created.ID].Data
+
+	if deleted, _ := repo.Delete(ctx, "guest-b", created.ID); deleted {
+		t.Fatal("guest-b deleted guest-a photo")
+	}
+	if deleted, _ := repo.Delete(ctx, "guest-a", created.ID); !deleted {
+		t.Fatal("owner could not delete photo")
+	}
+	if _, found, _ := repo.Get(ctx, "guest-a", created.ID); found {
+		t.Fatal("photo still readable after delete")
+	}
+	if !bytes.Equal(stored, make([]byte, 8)) {
+		t.Fatalf("photo bytes were not wiped: %v", stored)
+	}
+	if deleted, _ := repo.Delete(ctx, "guest-a", created.ID); deleted {
+		t.Fatal("second delete reported success")
+	}
+	if _, err := repo.Create(ctx, "guest-b", Photo{Data: make([]byte, 10)}); err != nil {
+		t.Fatalf("storage was not freed: %v", err)
+	}
+	for i := 0; i < MaxPhotosPerOwner; i++ {
+		p, _ := repo.Create(ctx, "guest-c", Photo{})
+		repo.Delete(ctx, "guest-c", p.ID)
+	}
+	if _, err := repo.Create(ctx, "guest-c", Photo{}); err != nil {
+		t.Fatalf("owner limit was not freed: %v", err)
 	}
 }
