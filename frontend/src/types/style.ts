@@ -28,3 +28,16 @@ export interface Profile {
   plan: string;
   savedCount: number;
 }
+
+export interface StylePreferences {
+  styles: string[];
+  preferredColors: string[];
+  dislikedColors: string[];
+  sizes: {
+    top: string;
+    bottom: string;
+    dress: string;
+    shoes: string;
+  };
+  region: string;
+}

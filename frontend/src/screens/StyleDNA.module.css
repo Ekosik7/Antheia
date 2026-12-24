@@ -64,3 +64,6 @@
   .feedBar > span { width: auto; }
   .banner { flex-direction: column; gap: 4px; }
 }
+
+.preferenceText { min-width: 0; }
+.preferenceText small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

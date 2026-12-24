@@ -1,13 +1,24 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useData } from '../app/useData';
 import { useUI } from '../app/useUI';
 import { Action, Favorite, LoadStatus, PageHeader, Pill } from '../components/UI';
+import { StylePreferencesDialog } from '../components/StylePreferencesDialog';
+import { getPreferences } from '../services/preferences';
+import type { StylePreferences } from '../types/style';
 import { getStyleFeed } from '../services/style';
 import styles from './StyleDNA.module.css';
 
 export function StyleDNA() {
   const { data, failed } = useData(getStyleFeed);
   const { notify } = useUI();
+  const { data: loadedPreferences, failed: preferencesFailed, reload: reloadPreferences } = useData(getPreferences);
+  const [savedPreferences, setSavedPreferences] = useState<StylePreferences>();
+  const [editing, setEditing] = useState(false);
+  const preferences = savedPreferences ?? loadedPreferences;
+  const preferenceLabel = preferences
+    ? preferences.styles.join(' · ') || 'No preferences yet'
+    : preferencesFailed ? 'Unable to load. Try again.' : 'Loading…';
 
   return (
     <>
@@ -20,9 +31,17 @@ export function StyleDNA() {
             {data.formula.map(({ label, value, icon, tone }) => {
               const content = <>
                 <span className={styles.formulaIcon + ' symbol'} aria-hidden="true">{icon}</span>
-                <span><strong>{label}</strong><small>{value}</small></span>
+                <span className={tone === 'pink' ? styles.preferenceText : undefined}>
+                  <strong>{label}</strong>
+                  <small title={tone === 'pink' ? preferenceLabel : undefined}>{tone === 'pink' ? preferenceLabel : value}</small>
+                </span>
               </>;
               const className = styles.formulaTile + ' ' + styles[tone];
+              if (tone === 'pink') {
+                return <button key={label} data-action type="button" className={className} aria-haspopup="dialog"
+                  disabled={!preferences && !preferencesFailed}
+                  onClick={() => { if (preferences) setEditing(true); else reloadPreferences(); }}>{content}</button>;
+              }
               return tone === 'peach'
                 ? <Link key={label} data-action to="/color-style" className={className}>{content}</Link>
                 : <button key={label} data-action type="button" onClick={() => notify('Coming soon')} className={className}>{content}</button>;
@@ -56,6 +75,12 @@ export function StyleDNA() {
           <Action width={208} tone="coral" arrow to="/stylist">Ask AI Stylist</Action>
         </section>
       </>}
+      {editing && preferences && <StylePreferencesDialog preferences={preferences}
+        onClose={() => setEditing(false)} onSaved={(profile) => {
+          setSavedPreferences(profile);
+          setEditing(false);
+          notify('Style preferences saved.');
+        }} />}
     </>
   );
 }
