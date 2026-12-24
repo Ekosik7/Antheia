@@ -1,0 +1,46 @@
+.pill, .action {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-width);
+  max-width: 100%;
+  flex-shrink: 0;
+  gap: 3px;
+  white-space: nowrap;
+}
+.pill { min-height: 38px; padding: 0 12px 2px; border-radius: 19px; font: 500 12px/16px var(--font); }
+.action { min-height: 50px; padding: 0 18px 2px; border-radius: 25px; font: 600 13px/18px var(--font); }
+.withArrow { padding-right: 34px; }
+.arrow { position: absolute; right: 9px; width: 25px; text-align: center; font-size: 17px; font-weight: 500; line-height: 21px; }
+.paper { background: var(--paper); color: var(--ink); }
+.pill.paper { box-shadow: var(--line-shadow); }
+.dark { background: var(--dark); color: var(--paper); }
+.purple { background: var(--accent-soft); color: var(--accent); }
+.pink { background: var(--pink); color: var(--coral); }
+.green { background: var(--green); color: var(--ink); }
+.coral { background: var(--coral); color: var(--paper); }
+.primary, .secondary { border-radius: 12px; min-height: 47px; padding: 0 14px; font-size: 14px; }
+.primary { background: var(--accent); color: var(--paper); }
+.secondary { background: var(--journey-soft); color: var(--accent); }
+.header { position: relative; padding-top: 24px; min-height: 126px; }
+.header h1 { margin-top: 4px; font-size: 30px; line-height: 38px; }
+.header p { margin-top: 2px; color: var(--muted); line-height: 20px; }
+.headerActions { position: absolute; top: 48px; right: 60px; display: flex; align-items: flex-start; gap: 24px; }
+.headerActions > :first-child:not(:last-child) { margin-top: 20px; }
+.favorite { min-width: 24px; min-height: 26px; font-size: 20px; line-height: 22px; font-weight: 500; }
+.favorite:hover, .favorite[aria-pressed='true'] { color: var(--coral); }
+.loadStatus { color: var(--muted); padding: 16px 0; }
+@media (max-width: 1180px) {
+  .headerActions { right: 0; }
+  .header:has(.headerActions > :nth-child(2)) p { max-width: 65%; }
+}
+@media (max-width: 870px) {
+  .headerActions > :first-child:not(:last-child) { margin-top: 0; }
+  .header:has(.headerActions > :nth-child(2)) p { max-width: none; }
+  .header:has(.headerActions > :nth-child(2)) .headerActions { position: static; margin: 10px 0; gap: 10px; flex-wrap: wrap; }
+}
+@media (max-width: 680px) {
+  .header { padding-top: 16px; padding-bottom: 6px; }
+  .headerActions { top: 16px; }
+}

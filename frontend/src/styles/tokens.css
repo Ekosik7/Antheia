@@ -1,0 +1,35 @@
+:root {
+  --font: 'Inter Variable', Inter, sans-serif;
+  --page: #f8f6fc;
+  --paper: #fff;
+  --ink: #17121f;
+  --muted: #746e7c;
+  --dark: #20172d;
+  --accent: #6c2bff;
+  --accent-soft: #e9e0ff;
+  --line: #e5dff0;
+  --lilac: #f2eef8;
+  --pink: #fff0f3;
+  --peach: #ffe6d2;
+  --green: #e7f3d8;
+  --coral: #f25f6b;
+  --journey-dark: #24123b;
+  --journey-soft: #f2eafe;
+  --journey-text: #dad0ef;
+  --journey-line: #e5def0;
+  --sidebar: 244px;
+  --sidebar-mobile: 0px;
+  --content-gutter: 48px;
+  --content-max: 1100px;
+  --line-shadow: inset 0 0 0 1px var(--line);
+  --modal-shadow: 0 8px 24px rgb(43 32 32 / 8%);
+}
+@media (max-width: 1180px) {
+  :root { --sidebar: 204px; --content-gutter: 32px; }
+}
+@media (max-width: 870px) {
+  :root { --sidebar: 170px; --content-gutter: 24px; }
+}
+@media (max-width: 680px) {
+  :root { --sidebar: 0px; --content-gutter: 16px; }
+}

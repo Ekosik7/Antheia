@@ -1,0 +1,66 @@
+.formula { position: relative; min-height: 142px; background: var(--pink); border-radius: 24px; box-shadow: var(--line-shadow); padding: 18px 24px 14px; }
+.formula h2 { font-size: 14px; line-height: 18px; }
+.colorLink { position: absolute; top: 16px; right: 32px; }
+.formulaGrid { margin-top: 12px; display: grid; grid-template-columns: repeat(3, minmax(0, 286px)); gap: 12px; }
+.formulaTile {
+  min-height: 80px;
+  padding: 15px 16px 10px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  border-radius: 16px;
+  text-align: left;
+}
+.formulaIcon { width: 30px; flex-shrink: 0; font-size: 22px; font-weight: 500; line-height: 26px; text-align: center; margin-top: 5px; }
+.formulaTile strong { display: block; font-size: 11px; line-height: 15px; }
+.formulaTile small { display: block; margin-top: 6px; font-size: 12px; line-height: 17px; color: var(--muted); }
+.peach { background: var(--peach); }
+.pink { background: var(--pink); }
+.purple { background: var(--accent-soft); }
+.feed { margin-top: 34px; }
+.feed > h2 { font-size: 24px; line-height: 30px; }
+.feedBar { margin-top: 8px; display: flex; align-items: center; justify-content: space-between; max-width: 1068px; gap: 8px; }
+.feedBar h3 { font-size: 13px; line-height: 18px; }
+.outfits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; max-width: 1054px; margin-top: 12px; }
+.card { border-radius: 20px; background: var(--paper); box-shadow: var(--line-shadow); padding: 10px 10px 12px; }
+.cardHeader { min-height: 38px; padding: 5px 10px 0 6px; display: flex; align-items: flex-start; justify-content: space-between; gap: 4px; }
+.cardHeader h3 { font-size: 14px; line-height: 18px; font-weight: 600; margin-top: 1px; }
+.card img { width: 100%; height: auto; aspect-ratio: 318 / 224; object-fit: cover; border-radius: 16px; background: var(--lilac); }
+.cardFooter { display: flex; align-items: center; justify-content: space-between; padding-inline: 6px; gap: 4px; margin-top: 12px; }
+.cardFooter > :first-child { transform: translateY(-2px); }
+.banner {
+  max-width: 1054px;
+  margin-top: 34px;
+  position: relative;
+  overflow: hidden;
+  min-height: 120px;
+  border-radius: 22px;
+  background: var(--paper);
+  box-shadow: var(--line-shadow);
+  padding: 22px 26px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+.banner::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 8px; border-radius: 4px; background: var(--coral); }
+.banner h2 { font-size: 20px; line-height: 26px; }
+.banner p { color: var(--muted); margin-top: 6px; }
+.banner > a { margin-top: 12px; }
+@media (max-width: 1190px) {
+  .cardFooter { padding-inline: 0; }
+  .cardFooter > :last-child { flex-shrink: 1; }
+}
+@media (max-width: 960px) {
+  .formulaGrid { margin-top: 22px; }
+  .outfits { grid-template-columns: repeat(auto-fit, minmax(min(100%, 218px), 1fr)); }
+  .formulaTile { padding-inline: 8px; gap: 4px; }
+}
+@media (max-width: 680px) {
+  .formula { padding: 14px; }
+  .colorLink { position: static; margin-top: 8px; }
+  .formulaGrid { margin-top: 8px; grid-template-columns: 1fr; gap: 4px; }
+  .formulaTile { min-height: 56px; padding-block: 8px; }
+  .feedBar > span { width: auto; }
+  .banner { flex-direction: column; gap: 4px; }
+}

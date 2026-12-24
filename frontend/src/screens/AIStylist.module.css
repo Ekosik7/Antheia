@@ -1,0 +1,86 @@
+.workspace {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--paper);
+  min-height: 790px;
+}
+.workspace::after { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; box-shadow: var(--line-shadow); }
+.intro { position: relative; min-height: 242px; background: var(--pink); padding: 45px 48px 42px; }
+.introIcon { position: absolute; left: 48px; top: 44px; width: 54px; text-align: center; font-size: 46px; font-weight: 500; line-height: 50px; }
+.intro h2 { margin-left: 70px; font-size: 28px; line-height: 35px; }
+.intro p { margin-top: 26px; max-width: 820px; font-size: 17px; line-height: 25px; }
+.chat { padding: 36px 48px 24px; }
+.quickActions { display: grid; grid-template-columns: repeat(2, minmax(0, 304px)); gap: 20px; }
+.quickActions > * {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  background: var(--lilac);
+  box-shadow: var(--line-shadow);
+  border-radius: 20px;
+  text-align: left;
+  min-height: 112px;
+  padding: 22px 48px 22px 22px;
+}
+.quickActions strong { display: block; font-size: 15px; line-height: 20px; }
+.quickActions small { display: block; margin-top: 10px; font-size: 12px; line-height: 17px; color: var(--muted); }
+.quickActions span { position: absolute; top: 28px; right: 14px; width: 30px; text-align: center; color: var(--coral); font-size: 22px; font-weight: 500; line-height: 26px; }
+.messages {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-top: 42px;
+  max-height: 230px;
+  min-height: 230px;
+  overflow: auto;
+  scrollbar-width: thin;
+  padding-right: 10px;
+}
+.messages > div { flex-shrink: 0; border-radius: 22px; overflow-wrap: anywhere; }
+.userMessage {
+  align-self: flex-end;
+  width: min(410px, 100%);
+  background: var(--dark);
+  color: var(--paper);
+  min-height: 78px;
+  padding: 23px 24px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 22px;
+}
+.stylistMessage { width: min(720px, 100%); background: var(--lilac); min-height: 128px; padding: 18px 22px; font-size: 15px; line-height: 22px; }
+.stylistMessage strong { display: block; margin-bottom: 11px; color: var(--coral); font-size: 11px; line-height: 15px; }
+.composer {
+  margin-top: 46px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 58px;
+  padding: 7px 8px;
+  border-radius: 29px;
+  background: var(--paper);
+  box-shadow: var(--line-shadow);
+}
+.composer input { width: 100%; min-width: 0; background: transparent; border: 0; font-size: 15px; line-height: 22px; padding: 3px 0; }
+.composer input::placeholder { color: var(--muted); opacity: 1; }
+.camera, .send { height: 44px; flex-shrink: 0; border-radius: 22px; font-size: 20px; color: var(--paper); }
+.camera { width: 44px; background: var(--coral); }
+.send { width: 60px; background: var(--dark); }
+@media (max-width: 960px) {
+  .chat, .intro { padding-inline: 24px; }
+  .introIcon { left: 24px; }
+}
+@media (max-width: 680px) {
+  .chat, .intro { padding-inline: 16px; }
+  .introIcon { left: 12px; }
+  .intro { padding-block: 30px; min-height: 0; }
+  .intro h2 { margin-left: 50px; }
+  .introIcon { top: 28px; }
+  .quickActions { gap: 8px; }
+  .quickActions > * { padding: 12px 32px 12px 12px; }
+  .quickActions span { top: 12px; right: 4px; width: 24px; }
+  .messages { margin-top: 24px; padding-right: 0; }
+  .composer { margin-top: 24px; gap: 10px; }
+}

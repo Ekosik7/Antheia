@@ -1,0 +1,27 @@
+.shell {
+  display: grid;
+  grid-template-columns: var(--sidebar) minmax(0, 1fr);
+  min-height: max(100svh, 1000px);
+}
+.main {
+  min-width: 0;
+  width: 100%;
+  max-width: calc(var(--content-max) + 2 * var(--content-gutter));
+  padding: 0 var(--content-gutter) 48px;
+}
+.toastSlot {
+  position: fixed;
+  inset: auto 24px 24px auto;
+  z-index: 20;
+  pointer-events: none;
+}
+.toast {
+  background: var(--dark);
+  color: var(--paper);
+  padding: 12px 20px;
+  border-radius: 14px;
+  box-shadow: var(--modal-shadow);
+}
+@media (max-width: 680px) {
+  .shell { display: block; min-height: 100svh; }
+}

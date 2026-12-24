@@ -1,9 +1,68 @@
-# React frontend
+# ANTHEIA
 
-Status: folder skeleton only. `src/` is reserved for future source; no components, package manifest or entrypoint exist.
+Дипломный фронтенд персонального стилиста. Включает Style DNA, My Shop, AI Stylist, My Closet, модальное окно Add Item и четыре состояния Color & Style. Интерфейс на английском, как в Figma.
 
-Planned screens: Style DNA, My Closet, Add Item, AI Stylist, Recommendation Results, My Shop with Product / Price comparison, and optional Photo Analysis with Review Palette. Save/rate controls depend on the persistence scope.
+## Запуск в VS Code
 
-The client will communicate with Go, not directly with PostgreSQL or Python. It must show editable filters, unknown availability, source timestamps, purchase subtotals and recoverable empty/error states.
+Откройте папку проекта в VS Code. Проект проверен на Node.js 24. Также подходят Node.js 20 начиная с 20.19 и Node.js 22 начиная с 22.13.
 
-[UX mockups/prototype location](../docs/ux/README.md): visual assets are pending. Setup and tests: not yet implemented.
+```bash
+npm ci
+npm run dev
+```
+
+Откройте адрес из терминала Vite. По умолчанию это [localhost:5173](http://localhost:5173).
+
+```bash
+npm run typecheck
+npm run lint
+npm run build
+npm run preview
+```
+
+Команда `build` создаёт статические файлы в `dist/`. Для прямых переходов по вложенным маршрутам статический сервер должен возвращать `index.html` для путей приложения.
+
+## Маршруты
+
+| Путь | Экран |
+| --- | --- |
+| `/` | Style DNA |
+| `/shop` | My Shop |
+| `/stylist` | AI Stylist |
+| `/closet` | My Closet |
+| `/color-style` | Вход в Color & Style |
+| `/color-style/palette` | Deep Winter и выбор цели |
+| `/color-style/calm` | Calm & polished |
+| `/color-style/bold` | Bold & expressive |
+
+Add Item открывается из меню и соответствующих кнопок. Окно закрывается клавишей Esc или кликом по фону.
+
+## Структура
+
+```text
+src/
+  app/          Маршруты, общий layout и состояние интерфейса
+  components/   Боковая панель, общие элементы и модальное окно
+  screens/      Экраны React и их CSS Modules
+  styles/       Общие стили и CSS-переменные из Figma
+  types/        Типы данных и результатов операций
+  mocks/        Каталог, гардероб, ответы и профиль из прототипа
+  services/     Асинхронные функции для чтения и обработки данных
+public/images/  Исходные фотографии из локального Figma-файла
+```
+
+Для интеграции с REST API на Go достаточно заменить реализации соответствующих функций в `src/services`, сохранив их типизированные контракты.
+
+## Данные и предпросмотр
+
+- Каталог, гардероб, рекомендации и ответы чата демонстрационные. Лайки сохраняются в браузере, чат хранится в памяти до перезагрузки страницы.
+- JPG, PNG и HEIC до 10 МБ открываются локально. Декодер HEIC загружается только при выборе такого файла. Камера работает на `localhost` или в HTTPS-контексте с разрешения браузера. При закрытии окна поток камеры останавливается, предпросмотр сбрасывается.
+- Поиск и вставка ссылки используют локальный каталог. Вставленный URL служит только для сопоставления с моковой карточкой. Файлы и каталог остаются в браузере.
+
+[Примечания к макету](DESIGN_NOTES.md)
+
+## Место фронтенда в Antheia
+
+[Материалы UX и прототип](../docs/ux/README.md) описывают сценарии, в том числе будущие сравнение цен, результаты рекомендаций и анализ фото. React взаимодействует с Go через сервисный слой. Подключение к PostgreSQL и Python относится к серверной части проекта.
+
+[Контракт существующего Go API](../docs/INTEGRATION.md)
