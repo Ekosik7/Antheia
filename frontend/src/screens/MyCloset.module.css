@@ -1,4 +1,5 @@
 .progress { position: relative; background: var(--pink); box-shadow: var(--line-shadow); border-radius: 22px; min-height: 134px; padding: 20px 24px 13px; }
+.retry { margin-bottom: 4px; }
 .count { color: var(--muted); font-size: 11px; line-height: 15px; font-weight: 700; }
 .progress h2 { margin-top: 10px; font-size: 16px; line-height: 22px; font-weight: 600; max-width: 700px; }
 .add { position: absolute; right: 32px; top: 40px; }

@@ -2,37 +2,50 @@ import { useState } from 'react';
 import { useData } from '../app/useData';
 import { useUI } from '../app/useUI';
 import { Action, LoadStatus, PageHeader, Pill } from '../components/UI';
-import { getCloset } from '../services/closet';
-import type { ClosetTab } from '../types/closet';
+import { getClosetItems, getClosetLayout } from '../services/closet';
+import type { ClosetCategory, ClosetTab } from '../types/closet';
 import styles from './MyCloset.module.css';
 
 export function MyCloset() {
-  const { data, failed } = useData(getCloset);
+  const { data: layout } = useData(getClosetLayout);
+  const { data: items, failed, reload } = useData(getClosetItems);
   const { openAdd, notify } = useUI();
   const [tab, setTab] = useState<ClosetTab>('Everyday');
-  const outfits = data?.outfits.filter((outfit) => outfit.tab === tab);
+  const outfits = layout?.outfits.filter((outfit) => outfit.tab === tab);
+  const counts: Record<ClosetCategory, number> = { top: 0, bottom: 0, dress: 0, shoes: 0 };
+  for (const item of items ?? []) counts[item.category] += 1;
+  const remaining = layout && items ? Math.max(layout.goal - items.length, 0) : 0;
 
   return (
     <>
       <PageHeader title="My Closet" subtitle="Build your digital wardrobe and let AI combine it into outfits" />
-      {!data ? <LoadStatus failed={failed} /> : <>
+      {layout && <>
         <section className={styles.progress} aria-label="Wardrobe progress">
-          <p className={styles.count}>{data.uploaded} / {data.goal} ITEMS UPLOADED</p>
-          <h2>Add at least {data.goal - data.uploaded} more items and your AI stylist will create stronger outfits.</h2>
+          {items ? <>
+            <p className={styles.count}>{items.length} / {layout.goal} ITEMS UPLOADED</p>
+            <h2>{items.length === 0
+              ? 'Your wardrobe is empty. Add an item to get started.'
+              : remaining > 0
+                ? 'Add at least ' + remaining + ' more items and your AI stylist will create stronger outfits.'
+                : 'You reached your wardrobe goal.'}</h2>
+            <div className={styles.progressGroup}>
+              {layout.progress.map(({ label, category, goal }) => (
+                <label key={category}>
+                  <span>{label}&nbsp; {counts[category]} / {goal}</span>
+                  <progress value={counts[category]} max={goal}>{counts[category]} / {goal}</progress>
+                </label>
+              ))}
+            </div>
+          </> : <>
+            <LoadStatus failed={failed} />
+            {failed && <Action className={styles.retry} tone="secondary" onClick={reload}>Retry</Action>}
+          </>}
           <Action className={styles.add} tone="dark" width={230} arrow onClick={openAdd}>ADD ITEM</Action>
-          <div className={styles.progressGroup}>
-            {data.progress.map(({ label, amount, goal }) => (
-              <label key={label}>
-                <span>{label}&nbsp; {amount} / {goal}</span>
-                <progress value={amount} max={goal}>{amount} / {goal}</progress>
-              </label>
-            ))}
-          </div>
         </section>
         <section className={styles.outfits} aria-labelledby="closet-outfits">
           <h2 id="closet-outfits">My Closet Outfits</h2>
           <div className={styles.tabs} role="group" aria-label="Outfit categories">
-            {data.tabs.map(({ name, count }) => (
+            {layout.tabs.map(({ name, count }) => (
               <Action key={name} pill width={name === 'Work' ? 120 : 146} pressed={tab === name}
                 className={name === 'Weekend' ? styles.weekend : ''} tone={name === 'Weekend' ? 'pink' : name === 'Everyday' ? 'green' : 'paper'}
                 onClick={() => setTab(name)}>{name} · {count}</Action>
@@ -53,13 +66,16 @@ export function MyCloset() {
           </div>
         </section>
         <div className={styles.categories} role="group" aria-label="Wardrobe categories">
-          {data.categories.map(({ label, description, count }) => (
-            <button key={label} data-action className={styles.category} type="button" onClick={() => notify('Coming soon')}>
-              <span className={styles.categoryIcon + ' symbol'} aria-hidden="true">＋</span>
-              <span className={styles.categoryText}><strong>{label}</strong><small>{description}</small></span>
-              <Pill width={92}>{count} items</Pill>
-            </button>
-          ))}
+          {layout.categories.map((card) => {
+            const count = 'demoCount' in card ? card.demoCount : items ? counts[card.category] : null;
+            return (
+              <button key={card.label} data-action className={styles.category} type="button" onClick={() => notify('Coming soon')}>
+                <span className={styles.categoryIcon + ' symbol'} aria-hidden="true">＋</span>
+                <span className={styles.categoryText}><strong>{card.label}</strong><small>{card.description}</small></span>
+                <Pill width={92}>{count === null ? '—' : count + (count === 1 ? ' item' : ' items')}</Pill>
+              </button>
+            );
+          })}
         </div>
       </>}
     </>

@@ -1,5 +1,19 @@
 export type ClosetTab = 'Everyday' | 'Weekend' | 'Work';
 
+export const closetCategories = ['top', 'bottom', 'dress', 'shoes'] as const;
+export type ClosetCategory = typeof closetCategories[number];
+
+export interface ClosetItemInput {
+  category: ClosetCategory;
+  colors: string[];
+  size: string;
+  style: string;
+}
+
+export interface ClosetItem extends ClosetItemInput {
+  id: string;
+}
+
 export interface ClosetOutfit {
   id: string;
   name: string;
@@ -8,11 +22,14 @@ export interface ClosetOutfit {
   tab: ClosetTab;
 }
 
-export interface ClosetData {
-  uploaded: number;
+type ClosetCard = { label: string; description: string } & (
+  { category: ClosetCategory } | { demoCount: number }
+);
+
+export interface ClosetLayout {
   goal: number;
-  progress: { label: string; amount: number; goal: number }[];
+  progress: { label: string; category: ClosetCategory; goal: number }[];
   tabs: { name: ClosetTab; count: number }[];
   outfits: ClosetOutfit[];
-  categories: { label: string; description: string; count: number }[];
+  categories: ClosetCard[];
 }
