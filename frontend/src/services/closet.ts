@@ -17,6 +17,22 @@ export async function createClosetItem(item: ClosetItemInput): Promise<ClosetIte
   return guestRequest<ClosetItem>('/closet/items', { method: 'POST', json: item });
 }
 
+function itemPath(id: string) {
+  return '/closet/items/' + encodeURIComponent(id);
+}
+
+export function getClosetItem(id: string): Promise<ClosetItem> {
+  return guestRequest<ClosetItem>(itemPath(id));
+}
+
+export function updateClosetItem(id: string, item: ClosetItemInput): Promise<ClosetItem> {
+  return guestRequest<ClosetItem>(itemPath(id), { method: 'PUT', json: item });
+}
+
+export function deleteClosetItem(id: string): Promise<void> {
+  return guestRequest<void>(itemPath(id), { method: 'DELETE' });
+}
+
 export function validateClosetItem(draft: Omit<ClosetItemInput, 'category'> & { category: ClosetItemInput['category'] | '' }) {
   const category = draft.category;
   const colors = listValues(draft.colors);

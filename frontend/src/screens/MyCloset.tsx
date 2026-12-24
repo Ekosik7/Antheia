@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useData } from '../app/useData';
 import { useUI } from '../app/useUI';
 import { Action, LoadStatus, PageHeader, Pill } from '../components/UI';
+import { ClosetCategoryDialog } from '../components/ClosetCategoryDialog';
 import { getClosetItems, getClosetLayout } from '../services/closet';
 import type { ClosetCategory, ClosetTab } from '../types/closet';
 import styles from './MyCloset.module.css';
@@ -11,6 +12,7 @@ export function MyCloset() {
   const { openAdd, notify, closetVersion } = useUI();
   const { data: items, failed, reload } = useData(getClosetItems, closetVersion);
   const [tab, setTab] = useState<ClosetTab>('Everyday');
+  const [category, setCategory] = useState<{ title: string; category: ClosetCategory }>();
   const outfits = layout?.outfits.filter((outfit) => outfit.tab === tab);
   const counts: Record<ClosetCategory, number> = { top: 0, bottom: 0, dress: 0, shoes: 0 };
   for (const item of items ?? []) counts[item.category] += 1;
@@ -67,9 +69,14 @@ export function MyCloset() {
         </section>
         <div className={styles.categories} role="group" aria-label="Wardrobe categories">
           {layout.categories.map((card) => {
-            const count = 'demoCount' in card ? card.demoCount : items ? counts[card.category] : null;
+            const count = 'demoCount' in card ? card.demoCount : items ? counts[card.category] + (card.category === 'top' ? counts.dress : 0) : null;
             return (
-              <button key={card.label} data-action className={styles.category} type="button" onClick={() => notify('Coming soon')}>
+              <button key={card.label} data-action className={styles.category} type="button"
+                aria-haspopup={'category' in card ? 'dialog' : undefined}
+                onClick={() => {
+                  if ('category' in card) setCategory({ title: card.label, category: card.category });
+                  else notify('Accessories are unavailable in the current wardrobe.');
+                }}>
                 <span className={styles.categoryIcon + ' symbol'} aria-hidden="true">＋</span>
                 <span className={styles.categoryText}><strong>{card.label}</strong><small>{card.description}</small></span>
                 <Pill width={92}>{count === null ? '—' : count + (count === 1 ? ' item' : ' items')}</Pill>
@@ -78,6 +85,11 @@ export function MyCloset() {
           })}
         </div>
       </>}
+      {category && <ClosetCategoryDialog title={category.title} failed={failed} onReload={reload}
+        items={items?.filter((item) => item.category === category.category ||
+          (category.category === 'top' && item.category === 'dress')) ?? null}
+        onClose={() => setCategory(undefined)}
+        onChanged={(message) => { reload(); notify(message); }} />}
     </>
   );
 }

@@ -2,13 +2,13 @@ import { useId, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { ApiError } from '../services/api';
 import type { FieldErrors } from '../services/api';
-import { createClosetItem, validateClosetItem } from '../services/closet';
+import { createClosetItem, updateClosetItem, validateClosetItem } from '../services/closet';
 import { closetCategories } from '../types/closet';
-import type { ClosetCategory } from '../types/closet';
+import type { ClosetCategory, ClosetItem } from '../types/closet';
 import { ListField, TextField } from './FormFields';
 import styles from './FormFields.module.css';
 
-const categoryLabels: Record<ClosetCategory, string> = {
+export const categoryLabels: Record<ClosetCategory, string> = {
   top: 'Top',
   bottom: 'Bottom',
   dress: 'Dress',
@@ -16,17 +16,18 @@ const categoryLabels: Record<ClosetCategory, string> = {
 };
 
 interface Props {
+  item?: ClosetItem;
   saving: boolean;
   onSaving: (saving: boolean) => void;
   onSaved: () => void;
 }
 
-export function ClosetItemForm({ saving, onSaving, onSaved }: Props) {
+export function ClosetItemForm({ item: existing, saving, onSaving, onSaved }: Props) {
   const categoryId = useId();
-  const [category, setCategory] = useState<ClosetCategory | ''>('');
-  const [colors, setColors] = useState<string[]>([]);
-  const [size, setSize] = useState('');
-  const [style, setStyle] = useState('');
+  const [category, setCategory] = useState<ClosetCategory | ''>(existing?.category ?? '');
+  const [colors, setColors] = useState<string[]>(existing?.colors ?? []);
+  const [size, setSize] = useState(existing?.size ?? '');
+  const [style, setStyle] = useState(existing?.style ?? '');
   const [errors, setErrors] = useState<FieldErrors>({});
   const [message, setMessage] = useState('');
   const submitting = useRef(false);
@@ -48,7 +49,8 @@ export function ClosetItemForm({ saving, onSaving, onSaved }: Props) {
     submitting.current = true;
     onSaving(true);
     try {
-      await createClosetItem(item);
+      if (existing) await updateClosetItem(existing.id, item);
+      else await createClosetItem(item);
       onSaved();
     } catch (error) {
       if (error instanceof ApiError && error.code === 'validation_failed') setErrors(error.fields);

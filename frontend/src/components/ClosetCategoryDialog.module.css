@@ -1,0 +1,9 @@
+.content { display: grid; gap: 14px; justify-items: start; }
+.items { display: grid; gap: 8px; list-style: none; width: 100%; padding: 0; margin: 0; }
+.item { display: grid; gap: 3px; width: 100%; padding: 12px 14px; text-align: left; overflow-wrap: anywhere; background: var(--lilac); border-radius: 14px; }
+.item span { color: var(--muted); }
+.details { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 16px; margin: 0; width: 100%; }
+.details dt { font-weight: 600; }
+.details dd { margin: 0; overflow-wrap: anywhere; }
+.content form { width: 100%; }
+.visuallyHidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

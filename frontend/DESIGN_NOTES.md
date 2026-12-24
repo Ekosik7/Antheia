@@ -24,7 +24,7 @@ The local Figma export contains the exact canvas referenced by node `47:3959`. T
 
 - The prototype fixture shows 7 / 20 and category totals of 4, 3, 2 and 2. In the integrated screen, the numerator and supported categories use the Go item list. “ITEMS UPLOADED” remains the design label and counts metadata records. The goal of 20, the Accessories count and outfit-tab totals (3, 2 and 4) are fixture values.
 - Only the “Cream tailored set” outfit is drawn. “Weekend” and “Work” switch to an empty state. The solid lilac tile in the Everyday outfit is intentional.
-- The main “ADD ITEM” button opens Add Item. Category details and “Open outfit” have no linked frame and show “Coming soon”.
+- The main “ADD ITEM” button opens Add Item. Supported wardrobe categories open a modal with the saved items. Dresses appear under Upper Body. “Open outfit” still shows “Coming soon”.
 
 ## Add Item
 
