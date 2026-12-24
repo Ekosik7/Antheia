@@ -42,30 +42,35 @@ var codecs = map[string]codec{
 }
 
 func Validate(r io.Reader) (Info, error) {
+	_, info, err := Load(r)
+	return info, err
+}
+
+func Load(r io.Reader) ([]byte, Info, error) {
 	data, err := io.ReadAll(io.LimitReader(r, MaxFileSize+1))
 	if err != nil {
-		return Info{}, fmt.Errorf("photos: read: %w", err)
+		return nil, Info{}, fmt.Errorf("photos: read: %w", err)
 	}
 	if len(data) > MaxFileSize {
-		return Info{}, ErrFileTooLarge
+		return nil, Info{}, ErrFileTooLarge
 	}
 
 	c, ok := codecs[http.DetectContentType(data)]
 	if !ok {
-		return Info{}, ErrUnsupportedType
+		return nil, Info{}, ErrUnsupportedType
 	}
 
 	cfg, err := c.decodeConfig(bytes.NewReader(data))
 	if err != nil || cfg.Width <= 0 || cfg.Height <= 0 {
-		return Info{}, ErrCorruptImage
+		return nil, Info{}, ErrCorruptImage
 	}
 	if cfg.Width > MaxDimension || cfg.Height > MaxDimension {
-		return Info{}, ErrDimensionsTooLarge
+		return nil, Info{}, ErrDimensionsTooLarge
 	}
 
 	if _, err := c.decode(bytes.NewReader(data)); err != nil {
-		return Info{}, ErrCorruptImage
+		return nil, Info{}, ErrCorruptImage
 	}
 
-	return Info{Format: c.name, Width: cfg.Width, Height: cfg.Height, Size: int64(len(data))}, nil
+	return data, Info{Format: c.name, Width: cfg.Width, Height: cfg.Height, Size: int64(len(data))}, nil
 }
