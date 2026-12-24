@@ -9,6 +9,7 @@ import (
 	"github.com/Ekosik7/Antheia/backend/internal/closet"
 	"github.com/Ekosik7/Antheia/backend/internal/consent"
 	"github.com/Ekosik7/Antheia/backend/internal/guests"
+	"github.com/Ekosik7/Antheia/backend/internal/photos"
 	"github.com/Ekosik7/Antheia/backend/internal/preferences"
 )
 
@@ -17,6 +18,7 @@ type Dependencies struct {
 	Preferences preferences.Repository
 	Closet      closet.Repository
 	Consent     consent.Repository
+	Photos      photos.Repository
 }
 
 func NewRouter(deps Dependencies) http.Handler {
@@ -24,6 +26,7 @@ func NewRouter(deps Dependencies) http.Handler {
 	styleDNA := styleDNAHandler{repo: deps.Preferences}
 	closetItems := closetHandler{repo: deps.Closet}
 	photoConsent := consentHandler{repo: deps.Consent, now: time.Now}
+	photoUploads := photoHandler{repo: deps.Photos, consent: deps.Consent, now: time.Now}
 	guestOnly := func(h http.Handler) http.Handler { return requireGuest(deps.Guests, h) }
 
 	mux := http.NewServeMux()
@@ -45,6 +48,9 @@ func NewRouter(deps Dependencies) http.Handler {
 	mux.Handle("/api/v1/photo-consent", guestOnly(methods{
 		http.MethodGet: photoConsent.get,
 		http.MethodPut: photoConsent.put,
+	}))
+	mux.Handle("/api/v1/photos", guestOnly(methods{
+		http.MethodPost: photoUploads.upload,
 	}))
 	mux.HandleFunc("/", handleNotFound)
 	return withSecurity(mux)

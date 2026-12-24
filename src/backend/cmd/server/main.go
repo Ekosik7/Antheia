@@ -13,6 +13,7 @@ import (
 	"github.com/Ekosik7/Antheia/backend/internal/consent"
 	"github.com/Ekosik7/Antheia/backend/internal/guests"
 	"github.com/Ekosik7/Antheia/backend/internal/httpapi"
+	"github.com/Ekosik7/Antheia/backend/internal/photos"
 	"github.com/Ekosik7/Antheia/backend/internal/preferences"
 )
 
@@ -31,6 +32,7 @@ func main() {
 			Preferences: preferences.NewMemoryRepository(),
 			Closet:      closet.NewMemoryRepository(),
 			Consent:     consent.NewMemoryRepository(),
+			Photos:      photos.NewMemoryRepository(photos.DefaultMaxTotalBytes),
 		}),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
