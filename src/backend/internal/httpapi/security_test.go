@@ -101,7 +101,7 @@ func TestSecurityHeadersOnEveryResponse(t *testing.T) {
 func TestPanicReturnsGenericError(t *testing.T) {
 	h := withSecurity(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {
 		panic("database password is hunter2")
-	}))
+	}), nil)
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/", nil))
 

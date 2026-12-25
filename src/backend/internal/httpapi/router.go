@@ -58,7 +58,10 @@ func NewRouter(deps Dependencies) http.Handler {
 		http.MethodDelete: photoUploads.remove,
 	}))
 	mux.HandleFunc("/", handleNotFound)
-	return withSecurity(mux)
+	return withSecurity(mux, func(r *http.Request) string {
+		_, pattern := mux.Handler(r)
+		return pattern
+	})
 }
 
 type methods map[string]http.HandlerFunc
