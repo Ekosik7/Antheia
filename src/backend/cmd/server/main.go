@@ -28,6 +28,7 @@ func main() {
 	srv := &http.Server{
 		Addr: addr,
 		Handler: httpapi.NewRouter(httpapi.Dependencies{
+			StylistURL:  os.Getenv("AI_SERVICE_BASE_URL"),
 			Guests:      guests.NewMemoryRegistry(guests.DefaultMaxGuests),
 			Preferences: preferences.NewMemoryRepository(),
 			Closet:      closet.NewMemoryRepository(),

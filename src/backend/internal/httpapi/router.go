@@ -14,6 +14,7 @@ import (
 )
 
 type Dependencies struct {
+	StylistURL  string
 	Guests      guests.Registry
 	Preferences preferences.Repository
 	Closet      closet.Repository
@@ -57,6 +58,7 @@ func NewRouter(deps Dependencies) http.Handler {
 		http.MethodGet:    photoUploads.get,
 		http.MethodDelete: photoUploads.remove,
 	}))
+	mux.Handle("/api/v1/stylist/messages", guestOnly(methods{http.MethodPost: stylistHandler(deps.StylistURL)}))
 	mux.HandleFunc("/", handleNotFound)
 	return withSecurity(mux)
 }

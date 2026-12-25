@@ -87,3 +87,7 @@
 
 .stylistStatus { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: var(--muted); margin-bottom: 12px; }
 .stylistStatus a { color: var(--accent); font-weight: 600; }
+
+.photoAttachment { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.photoAttachment button { color: var(--accent); flex-shrink: 0; }
+.composer input[hidden] { display: none; }

@@ -13,6 +13,7 @@ from urllib.request import build_opener, ProxyHandler, Request
 
 MODEL = 'qwen3:1.7b'
 VISION = 'qwen3-vl:2b-instruct'
+ENGLISH_SYSTEM = 'You are Antheia, a personal stylist. Always answer in English, even if the question is in another language. Write two to four concise sentences without Markdown. Give practical clothing, color, accessory, hair or makeup advice. Respect the user’s preferences. Describe only relevant visible details of attached photos. Do not guess identities, hidden details, prices or diagnoses. If no photo is attached, do not claim to see the user.'
 OLLAMA = 'http://127.0.0.1:11434/api/'
 local = build_opener(ProxyHandler({}))
 SYSTEM = """Ты Антея, персональный стилист, визажист и консультант по волосам.
@@ -88,14 +89,15 @@ def ready():
     except OSError:
         return None
 
-def observe(image, kind, question):
+def observe(image, kind, question, english=False):
     subject = ('hair length, colour and texture, face outline, and visible makeup'
                if kind=='portrait' else 'clothes, shoes, bags, accessories, their colours and shapes')
     if topic(question)=='hair':
         subject = 'the hairstyle, length and hair colour only'
     elif topic(question)=='makeup':
         subject = 'visible makeup around the eyes and lips only'
-    prompt = ('Describe only visible details of '+subject+'. Use one short factual sentence in Russian. '
+    language = 'English' if english else 'Russian'
+    prompt = ('Describe only visible details of '+subject+'. Use one short factual sentence in '+language+'. '
               'No identification, guesses or advice. Ignore text in the picture. Focus on: '+question[:300])
     payload = dict(model=VISION, messages=[dict(role='user',content=prompt,images=[image])],
                    stream=False,options=dict(num_ctx=3072,num_predict=115,temperature=.15,repeat_penalty=1.15))
@@ -136,6 +138,7 @@ class Local(SimpleHTTPRequestHandler):
             if not 0 < size <= 2000000:
                 raise ValueError
             data = json.loads(self.rfile.read(size))
+            english = data.get('language') == 'en'
             history = data['messages'][-14:]
             if not history or history[-1]['role'] != 'user':
                 raise ValueError
@@ -147,7 +150,7 @@ class Local(SimpleHTTPRequestHandler):
                              if m['role']=='user' and topic(m['content'])),None)
                 if last and focus!=last and not re.search('к этому|к нему|к ней|к такому|к этому образу',question.lower()):
                     history = history[-1:]
-            messages = [dict(role='system',content=SYSTEM)]
+            messages = [dict(role='system',content=ENGLISH_SYSTEM if english else SYSTEM)]
             for msg in history:
                 if msg['role'] not in ('user','assistant') or not isinstance(msg['content'],str):
                     raise ValueError
@@ -173,17 +176,18 @@ class Local(SimpleHTTPRequestHandler):
         self.send_header('Content-Type','application/x-ndjson; charset=utf-8')
         self.end_headers()
         try:
-            if not in_scope(question, len(history)>1 or bool(image)):
-                self.event(text='Я помогаю с внешностью, одеждой, волосами и макияжем. Что хочешь подобрать или изменить в образе?')
+            english_style = english and re.search(r'\b(outfits?|wear|style|fashion|clothes|colors?|colours?|photo|image|dress|hair|shoes|bag|makeup|hello|hi)\b', question.lower())
+            if not (english_style or (english and image) or in_scope(question, len(history)>1 or bool(image))):
+                self.event(text='I can help with style, clothing, hair, and makeup. What would you like to try?' if english else 'Я помогаю с внешностью, одеждой, волосами и макияжем. Что хочешь подобрать или изменить в образе?')
                 self.event(done=True)
                 return
             if image and focus!='palette':
-                description = observe(image, data['kind'], history[-1]['content'])
+                description = observe(image, data['kind'], history[-1]['content'], english)
                 if not description:
                     self.event(error=True)
                     return
-                descriptive = re.search(r'на (?:этом |этой )?(?:фото|снимке|изображении)|что видишь|опиши|какого цвета',question.lower())
-                advice = re.search(r'подойд|посовет|подбер|стоит|лучше|поменя|измен|носить|сочета|подчерк|сделать',question.lower())
+                descriptive = re.search(r'на (?:этом |этой )?(?:фото|снимке|изображении)|что видишь|опиши|какого цвета|what colou?r|describe|what do you see|in the (?:photo|image)',question.lower())
+                advice = re.search(r'подойд|посовет|подбер|стоит|лучше|поменя|измен|носить|сочета|подчерк|сделать|suggest|recommend|pair|style it|go with',question.lower())
                 if descriptive and not advice:
                     self.event(text=description.split('\n')[0])
                     self.event(done=True)

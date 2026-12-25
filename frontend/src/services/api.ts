@@ -22,8 +22,8 @@ type RequestOptions = { method?: 'GET' | 'POST' | 'PUT' | 'DELETE' } & (
   { json?: object; blob?: never } | { blob: Blob; json?: never }
 );
 
-async function request<T>(path: string, { method = 'GET', json, blob }: RequestOptions, guestId?: string): Promise<T> {
-  const headers = new Headers({ Accept: 'application/json' });
+async function requestResponse(path: string, { method = 'GET', json, blob }: RequestOptions, guestId?: string, stream?: AbortSignal): Promise<Response> {
+  const headers = new Headers({ Accept: stream ? 'application/x-ndjson' : 'application/json' });
   if (guestId) headers.set('X-Guest-ID', guestId);
   if (json) headers.set('Content-Type', 'application/json');
   if (blob) headers.set('Content-Type', blob.type || 'application/octet-stream');
@@ -36,13 +36,13 @@ async function request<T>(path: string, { method = 'GET', json, blob }: RequestO
       body: json ? JSON.stringify(json) : blob,
       credentials: 'omit',
       redirect: 'error',
-      signal: AbortSignal.timeout(15000),
+      signal: stream ? AbortSignal.any([stream, AbortSignal.timeout(190000)]) : AbortSignal.timeout(15000),
     });
   } catch {
     throw new ApiError(0, 'network_error', 'Could not reach ANTHEIA. Check the local server and try again.');
   }
 
-  if (response.status === 204) return undefined as T;
+
   if (!response.ok) {
     const envelope: { error?: { code?: string; message?: string; fields?: FieldErrors } } | null =
       await response.json().catch(() => null);
@@ -55,6 +55,12 @@ async function request<T>(path: string, { method = 'GET', json, blob }: RequestO
     );
   }
 
+  return response;
+}
+
+async function request<T>(path: string, options: RequestOptions, guestId?: string): Promise<T> {
+  const response = await requestResponse(path, options, guestId);
+  if (response.status === 204) return undefined as T;
   try {
     return await response.json() as T;
   } catch {
@@ -98,16 +104,24 @@ async function getGuest(): Promise<string> {
   return registration;
 }
 
-export async function guestRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
+async function withGuest<T>(call: (id: string) => Promise<T>, hasPhoto = false): Promise<T> {
   const id = await getGuest();
   try {
-    return await request<T>(path, options, id);
+    return await call(id);
   } catch (error) {
     if (!(error instanceof ApiError) || error.status !== 401 || error.code !== 'invalid_guest_id') throw error;
     // The middleware rejects the old guest before a write reaches its handler.
     if (activeGuest === id) rememberGuest(undefined);
     const newId = await getGuest();
-    if (options.blob) throw new ApiError(401, 'invalid_guest_id', 'Your guest session changed. Review photo consent before uploading again.');
-    return request<T>(path, options, newId);
+    if (hasPhoto) throw new ApiError(401, 'invalid_guest_id', 'Your guest session changed. Review photo consent before uploading again.');
+    return call(newId);
   }
+}
+
+export function guestRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  return withGuest((id) => request<T>(path, options, id), Boolean(options.blob));
+}
+
+export function guestStream(path: string, json: object, signal: AbortSignal): Promise<Response> {
+  return withGuest((id) => requestResponse(path, { method: 'POST', json }, id, signal));
 }
