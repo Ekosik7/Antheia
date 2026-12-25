@@ -73,3 +73,20 @@ test('surfaces validation fields and leaves network failures for the user to ret
     (error) => error instanceof ApiError && error.code === 'network_error');
   assert.equal(fetch.mock.callCount(), 2);
 });
+
+test('sends a photo as raw bytes and does not replay it for a new guest', async (t) => {
+  globalThis.sessionStorage.setItem(guestKey, firstGuest);
+  const image = new globalThis.Blob(['test bytes'], { type: 'image/png' });
+  const calls = [];
+  t.mock.method(globalThis, 'fetch', async (path, options) => {
+    calls.push(path);
+    if (path.endsWith('/guests')) return json({ guestId: secondGuest }, 201);
+    assert.equal(options.body, image);
+    assert.equal(options.headers.get('Content-Type'), 'image/png');
+    assert.equal(options.headers.get('X-Guest-ID'), firstGuest);
+    return invalidGuest();
+  });
+  const { guestRequest } = await client('photo-restart');
+  await assert.rejects(guestRequest('/photos', { method: 'POST', blob: image }), /Review photo consent/);
+  assert.deepEqual(calls, ['/api/v1/photos', '/api/v1/guests']);
+});

@@ -84,3 +84,6 @@
   .messages { margin-top: 24px; padding-right: 0; }
   .composer { margin-top: 24px; gap: 10px; }
 }
+
+.stylistStatus { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: var(--muted); margin-bottom: 12px; }
+.stylistStatus a { color: var(--accent); font-weight: 600; }

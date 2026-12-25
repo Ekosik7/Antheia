@@ -8,7 +8,17 @@ import { getConversation, sendMessage } from '../services/chat';
 import type { ChatMessage } from '../types/chat';
 import styles from './AIStylist.module.css';
 
+function localStylistUrl() {
+  try {
+    const url = new URL(import.meta.env.VITE_STYLIST_URL ?? '');
+    if (url.protocol === 'http:' && url.hostname === '127.0.0.1' && !url.username && !url.password) return url.origin;
+  } catch {
+    return undefined;
+  }
+}
+
 export function AIStylist() {
+  const stylistUrl = localStylistUrl();
   const { openAdd, notify } = useUI();
   const { data, failed } = useData(getConversation);
   const [reply, setReply] = useState<ChatMessage[]>();
@@ -48,6 +58,10 @@ export function AIStylist() {
           <p>I know your Style Formula and Preferences. Tell me what you need — an outfit, advice on an item, or shopping options within your budget.</p>
         </div>
         <div className={styles.chat}>
+          <div className={styles.stylistStatus}>
+            <span>Demo chat</span>
+            {stylistUrl && <a href={stylistUrl} target="_blank" rel="noreferrer">Open local AI stylist ↗</a>}
+          </div>
           <div className={styles.quickActions}>
             <button data-action type="button" onClick={openAdd}>
               <strong>ADVICE ON ITEM</strong>

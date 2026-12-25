@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { useData } from '../app/useData';
+import { PhotoLibraryDialog } from '../components/PhotoLibraryDialog';
 import { Action, LoadStatus } from '../components/UI';
 import { getBoldGuidance, getCalmGuidance, getDeepWinterPalette, getJourneySteps } from '../services/colorStyle';
 import type { GuidanceCard, ImageGuidance } from '../types/colorStyle';
@@ -40,6 +42,7 @@ function GuidanceCards({ cards }: { cards: GuidanceCard[] }) {
 
 export function ColorStart() {
   const { data: cards, failed } = useData(getJourneySteps);
+  const [photosOpen, setPhotosOpen] = useState(false);
 
   return (
     <JourneyLayout step="01 / COLOR & IMAGE">
@@ -49,7 +52,9 @@ export function ColorStart() {
         <Action width={180} tone="secondary" to="/">Back to Style DNA</Action>
       </Hero>
       {cards ? <GuidanceCards cards={cards} /> : <LoadStatus failed={failed} />}
-      <p className={styles.note}>Prototype: this walkthrough uses sample data. It does not collect or analyze photos.</p>
+      <p className={styles.note}>This walkthrough uses an example palette. You can manage uploaded photos separately.</p>
+      <Action className={styles.managePhotos} tone="secondary" onClick={() => setPhotosOpen(true)}>Manage photos</Action>
+      {photosOpen && <PhotoLibraryDialog onClose={() => setPhotosOpen(false)} />}
     </JourneyLayout>
   );
 }

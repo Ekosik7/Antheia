@@ -18,22 +18,22 @@ export class ApiError extends Error {
   }
 }
 
-interface RequestOptions {
-  method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
-  json?: object;
-}
+type RequestOptions = { method?: 'GET' | 'POST' | 'PUT' | 'DELETE' } & (
+  { json?: object; blob?: never } | { blob: Blob; json?: never }
+);
 
-async function request<T>(path: string, { method = 'GET', json }: RequestOptions, guestId?: string): Promise<T> {
+async function request<T>(path: string, { method = 'GET', json, blob }: RequestOptions, guestId?: string): Promise<T> {
   const headers = new Headers({ Accept: 'application/json' });
   if (guestId) headers.set('X-Guest-ID', guestId);
   if (json) headers.set('Content-Type', 'application/json');
+  if (blob) headers.set('Content-Type', blob.type || 'application/octet-stream');
 
   let response: Response;
   try {
     response = await fetch(baseUrl + path, {
       method,
       headers,
-      body: json ? JSON.stringify(json) : undefined,
+      body: json ? JSON.stringify(json) : blob,
       credentials: 'omit',
       redirect: 'error',
       signal: AbortSignal.timeout(15000),
@@ -106,6 +106,8 @@ export async function guestRequest<T>(path: string, options: RequestOptions = {}
     if (!(error instanceof ApiError) || error.status !== 401 || error.code !== 'invalid_guest_id') throw error;
     // The middleware rejects the old guest before a write reaches its handler.
     if (activeGuest === id) rememberGuest(undefined);
-    return request<T>(path, options, await getGuest());
+    const newId = await getGuest();
+    if (options.blob) throw new ApiError(401, 'invalid_guest_id', 'Your guest session changed. Review photo consent before uploading again.');
+    return request<T>(path, options, newId);
   }
 }

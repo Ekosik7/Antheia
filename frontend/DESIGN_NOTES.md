@@ -36,3 +36,6 @@ The local Figma export contains the exact canvas referenced by node `47:3959`. T
 
 - The prototype links connect Style DNA and AI Stylist to the color introduction, then to the Deep Winter example and either image goal. “Change image goal” returns to the palette and “Explore outfit ideas” returns to Style DNA.
 - All four frames use the same example profile. The standalone “Continue” component samples sit outside the four frames.
+
+- The Color & Style entry screen includes a separate Manage photos action. Uploaded photos and example palette screens remain separate flows.
+- AI Stylist labels the example conversation “Demo chat”. With a configured loopback URL, it also offers a link to the standalone stylist.
