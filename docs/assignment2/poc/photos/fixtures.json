@@ -1,0 +1,103 @@
+[
+  {
+    "file": "tshirt.jpg",
+    "category": "T-shirt",
+    "color": "red",
+    "categoryAliases": [
+      "t-shirt",
+      "t shirt",
+      "tee"
+    ],
+    "colorAliases": [
+      "red",
+      "crimson",
+      "scarlet"
+    ],
+    "useForStyles": true,
+    "useForInterview": false
+  },
+  {
+    "file": "jeans.jpg",
+    "category": "jeans",
+    "color": "black",
+    "categoryAliases": [
+      "jeans",
+      "denim jeans",
+      "denim pants"
+    ],
+    "colorAliases": [
+      "black"
+    ],
+    "useForStyles": false,
+    "useForInterview": false
+  },
+  {
+    "file": "sneakers.jpg",
+    "category": "sneakers",
+    "color": "burgundy",
+    "categoryAliases": [
+      "sneaker",
+      "sneakers",
+      "trainers",
+      "trainer",
+      "athletic shoes",
+      "running shoes",
+      "shoe",
+      "shoes"
+    ],
+    "colorAliases": [
+      "burgundy",
+      "maroon",
+      "dark red",
+      "wine red",
+      "deep red",
+      "red"
+    ],
+    "useForStyles": false,
+    "useForInterview": false
+  },
+  {
+    "file": "jacket.jpg",
+    "category": "blazer",
+    "color": "burgundy",
+    "categoryAliases": [
+      "blazer",
+      "jacket",
+      "suit jacket",
+      "sport coat"
+    ],
+    "colorAliases": [
+      "burgundy",
+      "maroon",
+      "dark red",
+      "wine red",
+      "deep red",
+      "red"
+    ],
+    "useForStyles": false,
+    "useForInterview": true
+  },
+  {
+    "file": "handbag.jpg",
+    "category": "handbag",
+    "color": "dark green",
+    "categoryAliases": [
+      "handbag",
+      "bag",
+      "purse",
+      "crossbody bag",
+      "satchel",
+      "shoulder bag"
+    ],
+    "colorAliases": [
+      "dark green",
+      "forest green",
+      "green",
+      "teal",
+      "deep teal",
+      "emerald"
+    ],
+    "useForStyles": false,
+    "useForInterview": false
+  }
+]

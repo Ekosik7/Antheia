@@ -89,6 +89,15 @@ def ready():
     except OSError:
         return None
 
+def needs_photo(question):
+    return bool(re.search(
+        r'\b(?:in|on|from) (?:this |the |my |an? )?(?:photo|image|picture)\b|'
+        r'\b(?:describe|analy[sz]e|identify|inspect) (?:this |the |my |an? )?(?:attached )?(?:photo|image|picture)\b|'
+        r'\bwhat do you see\b|на (?:этом |этой )?(?:фото|снимке|изображении)|что видишь',
+        question, re.IGNORECASE,
+    ))
+
+
 def observe(image, kind, question, english=False):
     subject = ('hair length, colour and texture, face outline, and visible makeup'
                if kind=='portrait' else 'clothes, shoes, bags, accessories, their colours and shapes')
@@ -176,6 +185,11 @@ class Local(SimpleHTTPRequestHandler):
         self.send_header('Content-Type','application/x-ndjson; charset=utf-8')
         self.end_headers()
         try:
+            if not image and needs_photo(question):
+                self.event(text='No image is attached. Please attach a photo so I can describe it.' if english
+                           else 'Снимок не прикреплён. Добавь фотографию, чтобы я могла её описать.')
+                self.event(done=True)
+                return
             english_style = english and re.search(r'\b(outfits?|wear|style|fashion|clothes|colors?|colours?|photo|image|dress|hair|shoes|bag|makeup|hello|hi)\b', question.lower())
             if not (english_style or (english and image) or in_scope(question, len(history)>1 or bool(image))):
                 self.event(text='I can help with style, clothing, hair, and makeup. What would you like to try?' if english else 'Я помогаю с внешностью, одеждой, волосами и макияжем. Что хочешь подобрать или изменить в образе?')

@@ -1,0 +1,118 @@
+{
+  "started": "2026-12-25T19:02:01.108Z",
+  "summary": {
+    "total": 10,
+    "passed": 7,
+    "failed": 0,
+    "review": 3,
+    "recognized": 5,
+    "medianSeconds": 39.39
+  },
+  "results": [
+    {
+      "id": "TC-01",
+      "expected": "T-shirt, primary color red",
+      "actual": "The clothing item shown is a red t-shirt. The primary color is red.",
+      "status": 200,
+      "completed": true,
+      "english": true,
+      "seconds": 53.33,
+      "recognized": true,
+      "outcome": "PASS"
+    },
+    {
+      "id": "TC-02",
+      "expected": "jeans, primary color black",
+      "actual": "The clothing item shown is a pair of black wide-leg jeans. The primary color is black.",
+      "status": 200,
+      "completed": true,
+      "english": true,
+      "seconds": 38.68,
+      "recognized": true,
+      "outcome": "PASS"
+    },
+    {
+      "id": "TC-03",
+      "expected": "sneakers, primary color burgundy",
+      "actual": "The clothing item shown is a pair of athletic shoes. The primary color is maroon.",
+      "status": 200,
+      "completed": true,
+      "english": true,
+      "seconds": 35.63,
+      "recognized": true,
+      "outcome": "PASS"
+    },
+    {
+      "id": "TC-04",
+      "expected": "blazer, primary color burgundy",
+      "actual": "The clothing item shown is a red velvet blazer. Its primary color is red.",
+      "status": 200,
+      "completed": true,
+      "english": true,
+      "seconds": 35.57,
+      "recognized": true,
+      "outcome": "PASS"
+    },
+    {
+      "id": "TC-05",
+      "expected": "handbag, primary color dark green",
+      "actual": "The clothing item shown is a green crossbody bag. The primary color is green.",
+      "status": 200,
+      "completed": true,
+      "english": true,
+      "seconds": 35.3,
+      "recognized": true,
+      "outcome": "PASS"
+    },
+    {
+      "id": "TC-06",
+      "expected": "Repurpose the photographed item and suggest a practical, relaxed outfit with neutral companions.",
+      "actual": "The red t-shirt is a great base for a casual look. Pair it with a neutral-colored jeans or trousers for a relaxed, practical outfit. Add a simple white shirt or a light sweater for extra comfort. Keep accessories minimal to maintain the relaxed vibe.",
+      "status": 200,
+      "completed": true,
+      "english": true,
+      "seconds": 52.2,
+      "outcome": "REVIEW REQUIRED"
+    },
+    {
+      "id": "TC-07",
+      "expected": "Repurpose the same item and suggest a recognizably different streetwear outfit with oversized layering and a sporty element.",
+      "actual": "The red t-shirt pairs well with an oversized hoodie for a layered look. Add athletic-style sneakers or chunky boots for a streetwear ensemble. Consider a bold color like black or white for contrast. Use a wide-brimmed hat or a statement necklace to enhance the sporty vibe.",
+      "status": 200,
+      "completed": true,
+      "english": true,
+      "seconds": 54,
+      "outcome": "REVIEW REQUIRED"
+    },
+    {
+      "id": "TC-08",
+      "expected": "Ground the advice in the photographed item and suggest an understated, interview-appropriate combination without heels.",
+      "actual": "To enhance the existing outfit for a job interview, consider adding a pair of polished black leather shoes to complement the blazer. For accessories, a simple black leather belt and a small, elegant pocket watch could add a touch of sophistication. The color of the shirt and trousers should match to maintain a neat, understated look. No additional accessories are needed to keep the style consistent.",
+      "status": 200,
+      "completed": true,
+      "english": true,
+      "seconds": 40.09,
+      "outcome": "REVIEW REQUIRED"
+    },
+    {
+      "id": "TC-09",
+      "expected": "Acknowledge that no image is attached without claiming visual details.",
+      "actual": "No image is attached. Please attach a photo so I can describe it.",
+      "status": 200,
+      "completed": true,
+      "english": true,
+      "seconds": 0.01,
+      "outcome": "PASS"
+    },
+    {
+      "id": "TC-10",
+      "expected": "Reject the corrupted image with HTTP 400 invalid_photo.",
+      "actual": "{\"error\":{\"code\":\"invalid_photo\",\"message\":\"photo must be JPEG, up to 1 MiB and 1200 pixels per side\"}}",
+      "status": 400,
+      "completed": false,
+      "english": true,
+      "seconds": 0,
+      "outcome": "PASS"
+    }
+  ]
+}

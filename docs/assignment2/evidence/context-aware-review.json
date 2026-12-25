@@ -1,0 +1,17 @@
+{
+  "TC-06": {
+    "actual": "The red t-shirt is a great base for a casual look. Pair it with a neutral-colored jeans or trousers for a relaxed, practical outfit. Add a simple white shirt or a light sweater for extra comfort. Keep accessories minimal to maintain the relaxed vibe.",
+    "outcome": "PASS",
+    "reason": "The red T-shirt anchors the look. Neutral jeans or trousers and the light sweater meet the relaxed everyday preference."
+  },
+  "TC-07": {
+    "actual": "The red t-shirt pairs well with an oversized hoodie for a layered look. Add athletic-style sneakers or chunky boots for a streetwear ensemble. Consider a bold color like black or white for contrast. Use a wide-brimmed hat or a statement necklace to enhance the sporty vibe.",
+    "outcome": "PASS",
+    "reason": "The same red T-shirt anchors the look, while the oversized hoodie and athletic sneakers distinguish it from Casual."
+  },
+  "TC-08": {
+    "actual": "To enhance the existing outfit for a job interview, consider adding a pair of polished black leather shoes to complement the blazer. For accessories, a simple black leather belt and a small, elegant pocket watch could add a touch of sophistication. The color of the shirt and trousers should match to maintain a neat, understated look. No additional accessories are needed to keep the style consistent.",
+    "outcome": "PASS",
+    "reason": "The blazer, polished black shoes and simple belt fit the interview and no-heels request. The optional pocket watch is less understated and the accessory wording conflicts, so the answer still needs user judgment."
+  }
+}

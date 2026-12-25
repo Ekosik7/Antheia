@@ -1,0 +1,159 @@
+{
+  "started": "2026-12-25T16:58:11.736Z",
+  "question": "What kind of fashion item is shown in the image, and what is its main color? Give a short factual description.",
+  "metadata": {
+    "photos": []
+  },
+  "baseline": {
+    "status": 200,
+    "ndjson": true,
+    "answer": "The image shows a leather jacket. The main color is black. It is a classic, versatile piece that can be styled in many ways.",
+    "completed": true,
+    "seconds": 3.81
+  },
+  "results": [
+    {
+      "id": "01",
+      "kind": "T-shirt",
+      "color": "red",
+      "alias": "shirts?|tee",
+      "status": 200,
+      "ndjson": true,
+      "answer": "The image shows a red t-shirt with a simple design, featuring a round neckline and short sleeves, set against a light background.",
+      "completed": true,
+      "seconds": 35.64,
+      "categoryMatch": true,
+      "colorMatch": true,
+      "englishScreen": true
+    },
+    {
+      "id": "02",
+      "kind": "T-shirt",
+      "color": "blue",
+      "alias": "shirts?|tee",
+      "status": 200,
+      "ndjson": true,
+      "answer": "A blue t-shirt with a simple outline design against a light background.",
+      "completed": true,
+      "seconds": 31.75,
+      "categoryMatch": true,
+      "colorMatch": true,
+      "englishScreen": true
+    },
+    {
+      "id": "03",
+      "kind": "trousers",
+      "color": "black",
+      "alias": "trousers|pants|slacks|jeans",
+      "status": 200,
+      "ndjson": true,
+      "answer": "The image shows a pair of black pants with a simple design featuring a straight-cut leg and an elastic waistband.",
+      "completed": true,
+      "seconds": 29.66,
+      "categoryMatch": true,
+      "colorMatch": true,
+      "englishScreen": true
+    },
+    {
+      "id": "04",
+      "kind": "trousers",
+      "color": "green",
+      "alias": "trousers|pants|slacks|jeans",
+      "status": 200,
+      "ndjson": true,
+      "answer": "The image shows a pair of green pants with a simple design featuring a straight-cut leg and an elastic waistband.",
+      "completed": true,
+      "seconds": 31.04,
+      "categoryMatch": true,
+      "colorMatch": true,
+      "englishScreen": true
+    },
+    {
+      "id": "05",
+      "kind": "handbag",
+      "color": "purple",
+      "alias": "bag|handbag|purse|satchel",
+      "status": 200,
+      "ndjson": true,
+      "answer": "The image shows a purple handbag with a black handle and a gold clasp, featuring a rectangular shape.",
+      "completed": true,
+      "seconds": 30.67,
+      "categoryMatch": true,
+      "colorMatch": true,
+      "englishScreen": true
+    },
+    {
+      "id": "06",
+      "kind": "handbag",
+      "color": "orange",
+      "alias": "bag|handbag|purse|satchel",
+      "status": 200,
+      "ndjson": true,
+      "answer": "The image shows an orange handbag with a black handle and a gold-colored clasp, set against a light background.",
+      "completed": true,
+      "seconds": 30.58,
+      "categoryMatch": true,
+      "colorMatch": true,
+      "englishScreen": true
+    },
+    {
+      "id": "07",
+      "kind": "sneaker",
+      "color": "white",
+      "alias": "shoe|sneaker|trainer",
+      "status": 200,
+      "ndjson": true,
+      "answer": "The image shows a stylized illustration of a white shoe with a light beige sole, featuring simple black lines to depict its shape.",
+      "completed": true,
+      "seconds": 30.5,
+      "categoryMatch": true,
+      "colorMatch": true,
+      "englishScreen": true
+    },
+    {
+      "id": "08",
+      "kind": "sneaker",
+      "color": "yellow",
+      "alias": "shoe|sneaker|trainer",
+      "status": 200,
+      "ndjson": true,
+      "answer": "The image shows a stylized illustration of a yellow hat with a black outline and a white base, featuring simple lines to depict folds or texture.",
+      "completed": true,
+      "seconds": 30.72,
+      "categoryMatch": false,
+      "colorMatch": true,
+      "englishScreen": true
+    },
+    {
+      "id": "09",
+      "kind": "dress",
+      "color": "pink",
+      "alias": "dress|gown",
+      "status": 200,
+      "ndjson": true,
+      "answer": "The image shows a pink dress with a simple outline design that features a V-shaped neckline and a triangular skirt shape.",
+      "completed": true,
+      "seconds": 31.15,
+      "categoryMatch": true,
+      "colorMatch": true,
+      "englishScreen": true
+    },
+    {
+      "id": "10",
+      "kind": "dress",
+      "color": "brown",
+      "alias": "dress|gown",
+      "status": 200,
+      "ndjson": true,
+      "answer": "The image shows a brown dress with a simple design featuring two shoulder straps and a triangular skirt shape.",
+      "completed": true,
+      "seconds": 30.26,
+      "categoryMatch": true,
+      "colorMatch": true,
+      "englishScreen": true
+    }
+  ],
+  "after": {
+    "photos": []
+  }
+}

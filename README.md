@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # ANTHEIA
 
 An intelligent personal styling and fashion recommendation system.
@@ -7,7 +6,7 @@ An intelligent personal styling and fashion recommendation system.
 
 ## Current status
 
-This project contains the folder structure, supplied research and requirements, proposed architecture, and placeholders for future implementation. No application code, trained model, database migrations, executable workflows or deployed services exist. System performance and usefulness have not been measured. Git has not been initialized.
+The local prototype has a React frontend, a Go API and a Python AI Stylist backed by Ollama. The browser supports guest preferences, closet operations and a styling chat with optional clothing-photo analysis. Guest and closet data are stored in memory. The full outfit ranking engine and live retailer integration are planned.
 
 ## Problem and goal
 
@@ -20,7 +19,7 @@ Target users are people seeking everyday or occasion-based styling, wardrobe reu
 - **Style DNA:** editable styles, preferred/disliked colors, sizes and region.
 - **My Closet:** list, edit and remove personally owned garments.
 - **Add Item:** manual garment entry with an optional item image.
-- **AI Stylist:** occasion/budget requests, filtering, compatibility scoring and Top-K outfit ranking. This name does not imply an implemented generative model.
+- **AI Stylist:** occasion/budget requests, filtering, compatibility scoring and Top-K outfit ranking. The current local chat is implemented. Outfit ranking is planned.
 - **Recommendation Results:** outfit roles, explanations, owned/purchase labels, prices and purchase subtotals.
 - **My Shop:** product discovery, Product / Price comparison and attributable external retailer links.
 - **Optional Photo Analysis:** consented image-quality checks and tentative, editable palette suggestions with uncertainty.
@@ -28,32 +27,15 @@ Target users are people seeking everyday or occasion-based styling, wardrobe reu
 
 The full recommendation journey must work without a portrait. Virtual try-on, exact body measurements, fit prediction, internal checkout and unrestricted live store scraping are outside the MVP.
 
-## Planned stack
+## Runtime and repository structure
 
-| Layer | Technology | Responsibility |
-| --- | --- | --- |
-| Frontend | React | User interactions and screens |
-| Backend | Go | API, profiles, closet, catalogs and ranking modules |
-| Database | PostgreSQL | Structured records |
-| Optional image service | Python | Quality checks and tentative palette signals |
-| Deployment | Docker / Docker Compose | Future service packaging |
-
-Libraries and versions have not been selected. Recommendation Engine is a logical module in Go, not another deployed service.
-
-## Folder structure
-
-```text
-Antheia/
-  .github/workflows/  Future CI placeholder
-  backend/           Go service skeleton
-  frontend/          React client skeleton
-  ai-service/        Optional Python image service skeleton
-  docs/              Academic sources, requirements, design and evaluation plans
-  docs-for-us/       Team navigation and handoff notes
-  infra/             Deployment planning
-  .env.example       Proposed configuration names only
-  .gitignore         Future Git exclusions
-```
+| Path | Role |
+| --- | --- |
+| `frontend/` | React, TypeScript and Vite client |
+| `src/backend/` | Go API for guest sessions, preferences, wardrobe and stylist requests |
+| `ai-service/assistant/` | Python adapter for the local Qwen and Qwen-VL models |
+| `docs/` | Requirements, design and verification |
+| `docs/assignment2/poc/` | Context-Aware Multimodal AI Stylist evaluation |
 
 ## Documentation
 
@@ -67,7 +49,7 @@ Antheia/
 
 ## Setup
 
-Not yet implemented. There are no dependency manifests, entrypoints, migrations, Dockerfiles or Compose configuration. There is no application build or launch command. Service READMEs describe future responsibilities. `.env.example` documents proposed names only; no service reads it yet.
+See the [PoC README](docs/assignment2/poc/README.md) for prerequisites, the Windows launcher, and reproduction commands.
 
 ## Team and coordination
 
@@ -79,7 +61,3 @@ Not yet implemented. There are no dependency manifests, entrypoints, migrations,
 | Supervisor | [To be supplied] |
 
 YouTrack project: [URL to be supplied]. No tracker tasks, authorship history or supervisor approvals are claimed. [Suggested future commit plan](docs/project-management/suggested-commits.md).
-=======
-# Antheia
-An intelligent recommendation system for personalized user styling. The system analyzes uploaded images, user preferences, and personal parameters, then applies Computer Vision and Machine Learning methods to suggest suitable clothing, styles, and outfit combinations. The project is implemented as a web application with a user-friendly interface.
->>>>>>> 1c2cf040dd7fd73d48d16c55116792f9557526f1

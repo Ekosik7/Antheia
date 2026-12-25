@@ -142,3 +142,14 @@ I remained responsible for the content and final decisions related to my project
 Before including suggested changes in my work, I reviewed them for accuracy and relevance. I also checked that the wording, tables, and schedule reflected the actual project requirements.
 
 The use of AI helped me improve the presentation of my work, develop clearer English explanations, and organize the project within the planned 10-week period.
+## Assignment 2 report and PoC
+
+The earlier sections describe ChatGPT-assisted writing and scheduling. Assignment 2 also used OpenAI Codex for requirements traceability, diagrams, PoC test code, the explicit missing-photo guard, local browser/API verification, evidence capture and Word/PDF editing. Codex reviewed the recorded styling answers against the declared criteria. Qwen3 and Qwen3-VL were evaluated as application components. The raw model outputs and the reviewer’s judgments are retained separately.
+
+Key directions supplied for this work:
+
+- “Can the local multimodal AI model correctly recognize clothing from an image and provide styling recommendations based on explicit user preferences and the requested occasion?”
+- “Preserve the improved PoC and its actual experimental results.”
+- “Distinguish planned responsibilities from actual completed contributions.”
+
+The full test prompts are generated from the fixed inputs in [the PoC runner](assignment2/poc/context-aware.mjs). See [Assignment 2 AI use evidence](assignment2/ai-use.md) and [recorded results](assignment2/evidence/context-aware-results.json).
