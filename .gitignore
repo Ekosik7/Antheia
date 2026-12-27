@@ -38,3 +38,4 @@ Thumbs.db
 .idea/
 .vscode/
 # Academic sources and diagram exports remain trackable.
+/frontend/public/vision/

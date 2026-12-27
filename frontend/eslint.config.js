@@ -4,7 +4,7 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
 
 export default [
-  { ignores: ['dist/**', '.reference/**', '.verification/**'] },
+  { ignores: ['dist/**', 'public/vision/**', '.reference/**', '.verification/**'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

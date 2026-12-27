@@ -1,7 +1,13 @@
+import type { ChatMessage, Guide } from '../types/chat';
 import { ApiError, guestStream } from './api';
 
-export async function streamStylistReply(message: string, onText: (text: string) => void, signal: AbortSignal, image?: string) {
-  const response = await guestStream('/stylist/messages', { message, ...(image ? { image } : {}) }, signal);
+export async function streamStylistReply(message: string, onText: (text: string, guide?: Guide) => void,
+  signal: AbortSignal, image?: string, kind = 'outfit', messages: ChatMessage[] = [], profile = '') {
+  const history = messages.slice(-12).map(({ author, text }) => ({
+    role: author === 'user' ? 'user' : 'assistant', content: Array.from(text).slice(0, 1600).join(''),
+  }));
+  const language = /[а-яё]/i.test(message) ? 'ru' : 'en';
+  const response = await guestStream('/stylist/messages', { message, history, profile, language, ...(image ? { image, kind } : {}) }, signal);
   const reader = response.body?.pipeThrough(new TextDecoderStream()).getReader();
   if (!reader) throw new Error('The stylist returned an empty response.');
 
@@ -15,11 +21,11 @@ export async function streamStylistReply(message: string, onText: (text: string)
       pending = lines.pop() ?? '';
       for (const line of lines) {
         if (!line.trim()) continue;
-        const event: { text?: string; done?: boolean; error?: boolean } = JSON.parse(line);
+        const event: { text?: string; guide?: Guide; done?: boolean; error?: boolean } = JSON.parse(line);
         if (event.error) throw new Error('The local model could not answer. Please try again.');
         if (typeof event.text === 'string' && event.text) {
           hasText ||= Boolean(event.text.trim());
-          onText(event.text);
+          onText(event.text, event.guide);
         }
         if (event.done && hasText) return;
       }
@@ -31,7 +37,7 @@ export async function streamStylistReply(message: string, onText: (text: string)
   }
 }
 
-export async function prepareStylistPhoto(file: File) {
+export async function prepareStylistPhoto(file: File, analyse?: (canvas: HTMLCanvasElement) => Promise<void>) {
   if (file.size > 10 * 1024 * 1024) throw new Error('Choose a photo up to 10 MiB.');
   if (!/^image\/(jpeg|png|webp)$/.test(file.type)) throw new Error('Choose a JPEG, PNG, or WebP photo.');
   const bitmap = await createImageBitmap(file).catch(() => { throw new Error('This photo could not be opened.'); });
@@ -47,6 +53,7 @@ export async function prepareStylistPhoto(file: File) {
     context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
     const image = canvas.toDataURL('image/jpeg', 0.82).split(',')[1];
     if (!image || image.length > 4 * Math.ceil((1024 * 1024) / 3)) throw new Error('Choose a smaller photo.');
+    await analyse?.(canvas);
     return image;
   } finally {
     bitmap.close();

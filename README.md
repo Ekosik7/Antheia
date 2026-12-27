@@ -6,7 +6,15 @@ An intelligent personal styling and fashion recommendation system.
 
 ## Current status
 
-The local prototype has a React frontend, a Go API and a Python AI Stylist backed by Ollama. The browser supports guest preferences, closet operations and a styling chat with optional clothing-photo analysis. Guest and closet data are stored in memory. The full outfit ranking engine and live retailer integration are planned.
+The local prototype has a React frontend, a Go API and a Python AI Stylist backed by Ollama. The browser supports guest preferences, closet operations and a styling chat with optional portrait and clothing-photo analysis. Guest and closet data are stored in memory. The full outfit ranking engine and live retailer integration are planned.
+
+### Integrated stylist on macOS
+
+Install Go 1.22+, Node 22.22+, Python 3.9+ and Ollama. Run `ollama pull qwen3:1.7b` and `ollama pull qwen3-vl:2b-instruct` once. Double-click `start-antheia.command` to open the team frontend at `http://127.0.0.1:5173/stylist`. Keep Terminal open during use. Ctrl+C stops the app.
+
+Run `python3 ai-service/assistant/setup_vision.py` before building the frontend manually, including after upgrading from the standalone assistant. The launcher does this automatically on first use. The portrait estimate uses facial landmarks and experimental color thresholds. Review it in **Мой профиль**. The last six chat exchanges and profile stay in page memory and accompany requests to the local assistant. Photos are sent for the current request only.
+
+Try **Что надеть на защиту диплома?**, then **Замени рубашку**. Russian prompts support rich cards. English prompts use the local language model. Product images load from Mango, product availability is unverified, and Kaspi and Pinterest links open searches.
 
 ## Problem and goal
 

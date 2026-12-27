@@ -36,6 +36,8 @@ func TestStylistRequiresGuest(t *testing.T) {
 
 func TestStylistRejectsBadInput(t *testing.T) {
 	for _, body := range []string{
+		`{"message":"hi","history":[{"role":"system","content":"x"},{"role":"assistant","content":"y"}]}`,
+		`{"message":"hi","kind":"portrait"}`, `{"message":"hi","language":"invalid"}`,
 		`{"message":`, `{}`, `{"message":null}`, `{"message":42}`, `{"message":"  "}`,
 		`{"message":"test","photo":"invalid"}`, `{"message":"` + strings.Repeat("я", 2001) + `"}`,
 	} {
@@ -177,5 +179,28 @@ func TestStylistForwardsPhotoForEnglishAnalysis(t *testing.T) {
 	ok := send(t, router, http.MethodPost, stylistPath, guestA, `{"message":"describe","image":"`+encoded+`"}`)
 	if ok.Code != http.StatusOK || !strings.Contains(ok.Body.String(), "A blue coat.") {
 		t.Fatalf("unexpected photo response: %d", ok.Code)
+	}
+}
+
+func TestStylistForwardsContextAndGuide(t *testing.T) {
+	const stream = "{\"text\":\"ok\",\"guide\":{\"items\":[]}}\n{\"done\":true}\n"
+	python := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var got struct {
+			Messages          []struct{ Role, Content string }
+			Profile, Language string
+		}
+		if err := json.NewDecoder(r.Body).Decode(&got); err != nil || len(got.Messages) != 3 ||
+			got.Messages[0].Content != "Образ" || got.Messages[1].Role != "assistant" ||
+			got.Messages[2].Content != "Замени рубашку" || got.Profile != "Лето" || got.Language != "ru" {
+			t.Error("missing conversation context")
+		}
+		w.Header().Set("Content-Type", "application/x-ndjson")
+		io.WriteString(w, stream)
+	}))
+	defer python.Close()
+	rec := send(t, stylistRouter(python.URL), http.MethodPost, stylistPath, guestA,
+		`{"message":"Замени рубашку","profile":"Лето","language":"ru","history":[{"role":"user","content":"Образ"},{"role":"assistant","content":"Рубашка"}]}`)
+	if rec.Code != http.StatusOK || rec.Body.String() != stream {
+		t.Fatalf("unexpected stream: %d %s", rec.Code, rec.Body)
 	}
 }

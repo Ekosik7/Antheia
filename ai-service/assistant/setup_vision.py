@@ -3,6 +3,7 @@ import base64
 import hashlib
 import io
 import tarfile
+import shutil
 from pathlib import Path
 from urllib.request import urlopen
 
@@ -34,6 +35,9 @@ def main():
             with archive.extractfile('package/' + name) as source:
                 (VENDOR / name).write_bytes(source.read())
     (VENDOR / 'face.task').write_bytes(model)
+    public = VENDOR.parents[3] / 'frontend' / 'public'
+    if public.is_dir():
+        shutil.copytree(VENDOR, public / 'vision', dirs_exist_ok=True)
     print('MediaPipe is ready.')
 
 

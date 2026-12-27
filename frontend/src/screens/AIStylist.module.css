@@ -31,8 +31,8 @@
   display: flex;
   flex-direction: column;
   gap: 24px;
-  margin-top: 42px;
-  max-height: 230px;
+  margin-top: 20px;
+  max-height: 58vh;
   min-height: 230px;
   overflow: auto;
   scrollbar-width: thin;
@@ -53,7 +53,7 @@
 .stylistMessage { width: min(720px, 100%); background: var(--lilac); min-height: 128px; padding: 18px 22px; font-size: 15px; line-height: 22px; }
 .stylistMessage strong { display: block; margin-bottom: 11px; color: var(--coral); font-size: 11px; line-height: 15px; }
 .composer {
-  margin-top: 46px;
+  margin-top: 18px;
   display: flex;
   align-items: center;
   gap: 18px;
@@ -88,6 +88,26 @@
 .stylistStatus { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: var(--muted); margin-bottom: 12px; }
 .stylistStatus a { color: var(--accent); font-weight: 600; }
 
-.photoAttachment { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.photoAttachment { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
 .photoAttachment button { color: var(--accent); flex-shrink: 0; }
 .composer input[hidden] { display: none; }
+
+.tools { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 22px; }
+.tools button, .stylistStatus button { font-size: 13px; font-weight: 600; padding-block: 5px; }
+.tools button:hover, .stylistStatus button:hover { text-decoration: underline; }
+.profile, .items { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(142px, 100%), 1fr)); }
+.profile { margin: 16px 0; padding: 0; border: 0; min-width: 0; font-size: 13px; }
+.profile legend { color: var(--muted); margin-bottom: 12px; }
+.profile label { display: grid; gap: 6px; min-width: 0; }
+.profile select, .photoAttachment select { color: var(--dark); border: 0; border-radius: 10px; background: var(--lilac); padding: 9px; min-width: 0; }
+.guide { display: grid; gap: 16px; margin-top: 18px; }
+.guide a { display: block; text-decoration: underline; text-underline-offset: 3px; font-size: 13px; }
+.items img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 12px; margin-bottom: 6px; }
+.items a + a { margin-top: 8px; }
+.colors { display: flex; margin-top: 8px; flex-wrap: wrap; gap: 2px; }
+.colors span { flex: 1 1 65px; font-size: 12px; }
+.colors i { display: block; height: 36px; margin-bottom: 3px; }
+@media (max-width: 680px) {
+  .items { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.summary { margin-top: 14px; font-size: 14px; line-height: 1.5; color: var(--muted); }

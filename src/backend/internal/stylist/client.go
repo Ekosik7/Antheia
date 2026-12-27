@@ -54,25 +54,37 @@ func NewClient(baseURL string) Client {
 	}
 }
 
-func (c Client) Stream(ctx context.Context, text, image string) (io.ReadCloser, error) {
+type Message struct {
+	Role    string `json:"role"`
+	Content string `json:"content"`
+}
+
+type Request struct {
+	Message  string    `json:"message"`
+	Image    string    `json:"image"`
+	Kind     string    `json:"kind"`
+	Profile  string    `json:"profile"`
+	Language string    `json:"language"`
+	History  []Message `json:"history"`
+}
+
+func (c Client) Stream(ctx context.Context, input Request) (io.ReadCloser, error) {
 	if c.http == nil {
 		return nil, errUnavailable
 	}
-	kind := ""
-	if image != "" {
-		kind = "outfit"
+	if input.Image != "" && input.Kind == "" {
+		input.Kind = "outfit"
 	}
-	type message struct {
-		Role    string `json:"role"`
-		Content string `json:"content"`
+	if input.Language == "" {
+		input.Language = "en"
 	}
 	body, err := json.Marshal(struct {
-		Messages []message `json:"messages"`
+		Messages []Message `json:"messages"`
 		Profile  string    `json:"profile"`
 		Language string    `json:"language"`
 		Image    string    `json:"image,omitempty"`
 		Kind     string    `json:"kind,omitempty"`
-	}{Messages: []message{{Role: "user", Content: text}}, Language: "en", Image: image, Kind: kind})
+	}{Messages: append(input.History, Message{Role: "user", Content: input.Message}), Language: input.Language, Profile: input.Profile, Image: input.Image, Kind: input.Kind})
 	if err != nil {
 		return nil, errUnavailable
 	}

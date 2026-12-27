@@ -17,10 +17,7 @@ const stylistStreamTimeout = 3 * time.Minute
 func stylistHandler(baseURL string) http.HandlerFunc {
 	client := stylist.NewClient(baseURL)
 	return func(w http.ResponseWriter, r *http.Request) {
-		var input struct {
-			Message string `json:"message"`
-			Image   string `json:"image"`
-		}
+		var input stylist.Request
 		if !decodeJSONLimit(w, r, &input, stylist.MaxRequestBytes) {
 			return
 		}
@@ -29,6 +26,18 @@ func stylistHandler(baseURL string) http.HandlerFunc {
 			return
 		}
 
+		if len(input.History) > 12 || len(input.History)%2 != 0 || utf8.RuneCountInString(input.Profile) > 1200 ||
+			(input.Language != "" && input.Language != "en" && input.Language != "ru") ||
+			(input.Kind != "" && (input.Image == "" || (input.Kind != "portrait" && input.Kind != "outfit"))) {
+			writeError(w, http.StatusBadRequest, "validation_failed", "invalid stylist context")
+			return
+		}
+		for index, m := range input.History {
+			if m.Role != [2]string{"user", "assistant"}[index%2] || strings.TrimSpace(m.Content) == "" || utf8.RuneCountInString(m.Content) > 1600 {
+				writeError(w, http.StatusBadRequest, "validation_failed", "invalid chat history")
+				return
+			}
+		}
 		if input.Image != "" && !stylist.ValidPhoto(input.Image) {
 			writeError(w, http.StatusBadRequest, "invalid_photo", "photo must be JPEG, up to 1 MiB and 1200 pixels per side")
 			return
@@ -45,7 +54,7 @@ func stylistHandler(baseURL string) http.HandlerFunc {
 		ctx, cancel := context.WithTimeout(r.Context(), stylistStreamTimeout)
 		defer cancel()
 
-		body, err := client.Stream(ctx, input.Message, input.Image)
+		body, err := client.Stream(ctx, input)
 		if err != nil {
 			unavailable()
 			return

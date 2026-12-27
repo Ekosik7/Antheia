@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import base64
+from styling import guide
 import json
 import os
 import re
@@ -153,6 +154,7 @@ class Local(SimpleHTTPRequestHandler):
                 raise ValueError
             profile = str(data['profile'])[:1200]
             question = history[-1]['content']
+            original_history = history
             focus = topic(question)
             if focus and len(history)>2:
                 last = next((topic(m['content']) for m in reversed(history[:-1])
@@ -190,7 +192,13 @@ class Local(SimpleHTTPRequestHandler):
                            else 'Снимок не прикреплён. Добавь фотографию, чтобы я могла её описать.')
                 self.event(done=True)
                 return
-            english_style = english and re.search(r'\b(outfits?|wear|style|fashion|clothes|colors?|colours?|photo|image|dress|hair|shoes|bag|makeup|hello|hi)\b', question.lower())
+            if not english and data.get('kind') != 'outfit':
+                plan = guide(original_history, profile, data.get('kind') if image else None)
+                if plan:
+                    self.event(text=plan.pop('text'), guide=plan)
+                    self.event(done=True)
+                    return
+            english_style = english and re.search(r'\b(palette|contrast|portrait|complexion|season|lipstick|eyeliner|blush|eyes|face|outfits?|wear|style|fashion|clothes|colors?|colours?|photo|image|dress|hair|shoes|bag|makeup|hello|hi)\b', question.lower())
             if not (english_style or (english and image) or in_scope(question, len(history)>1 or bool(image))):
                 self.event(text='I can help with style, clothing, hair, and makeup. What would you like to try?' if english else 'Я помогаю с внешностью, одеждой, волосами и макияжем. Что хочешь подобрать или изменить в образе?')
                 self.event(done=True)

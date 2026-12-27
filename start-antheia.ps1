@@ -77,7 +77,7 @@ try {
     $python = (Get-Command python.exe).Source
     $assistant = Join-Path $root 'ai-service/assistant'
     if ((Get-Status "$stylistUrl/ready") -ne 200) {
-        if (!(Test-Path -LiteralPath (Join-Path $assistant 'site/vendor/face.task'))) {
+        if (!(Test-Path -LiteralPath (Join-Path $assistant '../../frontend/public/vision/face.task'))) {
             throw 'MediaPipe assets are missing. Run python ai-service/assistant/setup_vision.py first.'
         }
         $env:ANTHEIA_STYLIST_PORT = [string]$StylistPort
