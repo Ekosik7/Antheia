@@ -6,6 +6,8 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"github.com/Ekosik7/Antheia/backend/internal/guests"
 )
 
 func TestCreateGuestIssuesUsableID(t *testing.T) {
@@ -89,12 +91,39 @@ func TestClosetReturnsConflictWhenFull(t *testing.T) {
 }
 
 func TestSecurityHeadersOnEveryResponse(t *testing.T) {
+	want := map[string]string{
+		"X-Content-Type-Options": "nosniff",
+		"Cache-Control":          "no-store",
+		"X-Frame-Options":        "DENY",
+		"Referrer-Policy":        "no-referrer",
+	}
 	h := newTestRouter()
-	for _, path := range []string{"/health", "/missing", itemsPath} {
-		rec := send(t, h, http.MethodGet, path, "", "")
-		if rec.Header().Get("X-Content-Type-Options") != "nosniff" || rec.Header().Get("Cache-Control") != "no-store" {
-			t.Fatalf("%s: missing security headers: %v", path, rec.Header())
+	cases := []struct{ method, path, guest string }{
+		{http.MethodGet, "/health", ""},
+		{http.MethodGet, "/missing", ""},
+		{http.MethodGet, itemsPath, ""},
+		{http.MethodPost, "/health", ""},
+		{http.MethodGet, photosPath, guestA},
+	}
+	for _, tc := range cases {
+		rec := send(t, h, tc.method, tc.path, tc.guest, "")
+		for name, value := range want {
+			if got := rec.Header().Get(name); got != value {
+				t.Fatalf("%s %s (status %d): %s = %q, want %q", tc.method, tc.path, rec.Code, name, got, value)
+			}
 		}
+	}
+}
+
+func TestCreateGuestStopsAtLimit(t *testing.T) {
+	h := NewRouter(Dependencies{Guests: guests.NewMemoryRegistry(1)})
+
+	if rec := send(t, h, http.MethodPost, "/api/v1/guests", "", ""); rec.Code != http.StatusCreated {
+		t.Fatalf("first guest: status=%d", rec.Code)
+	}
+	rec := send(t, h, http.MethodPost, "/api/v1/guests", "", "")
+	if rec.Code != http.StatusServiceUnavailable || decodeError(t, rec).Code != "guest_limit_reached" {
+		t.Fatalf("over limit: status=%d body=%s", rec.Code, rec.Body.String())
 	}
 }
 
