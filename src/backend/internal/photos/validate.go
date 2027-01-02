@@ -68,9 +68,13 @@ func Load(r io.Reader) ([]byte, Info, error) {
 		return nil, Info{}, ErrDimensionsTooLarge
 	}
 
-	if _, err := c.decode(bytes.NewReader(data)); err != nil {
+	clean, err := StripMetadata(data, c.name)
+	if err != nil {
+		return nil, Info{}, ErrCorruptImage
+	}
+	if _, err := c.decode(bytes.NewReader(clean)); err != nil {
 		return nil, Info{}, ErrCorruptImage
 	}
 
-	return data, Info{Format: c.name, Width: cfg.Width, Height: cfg.Height, Size: int64(len(data))}, nil
+	return clean, Info{Format: c.name, Width: cfg.Width, Height: cfg.Height, Size: int64(len(clean))}, nil
 }

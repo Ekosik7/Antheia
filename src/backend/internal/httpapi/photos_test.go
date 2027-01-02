@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"bytes"
+	"context"
 	"encoding/binary"
 	"encoding/json"
 	"hash/crc32"
@@ -11,6 +12,7 @@ import (
 	"image/png"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
 	"time"
@@ -308,5 +310,34 @@ func TestPhotoAccessIsPerGuest(t *testing.T) {
 		if rec := send(t, h, method, photosPath+"/"+p.ID, "", ""); rec.Code != http.StatusUnauthorized {
 			t.Fatalf("%s without guest: status=%d", method, rec.Code)
 		}
+	}
+}
+
+func TestPhotoUploadStoresFileWithoutMetadata(t *testing.T) {
+	original, err := os.ReadFile("../photos/testdata/exif.jpg")
+	if err != nil {
+		t.Fatalf("read fixture: %v", err)
+	}
+	deps := testDeps()
+	h := NewRouter(deps)
+	grantConsent(t, h, guestA)
+
+	rec := upload(t, h, guestA, original)
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("upload: status=%d body=%s", rec.Code, rec.Body.String())
+	}
+	var p photos.Photo
+	json.Unmarshal(rec.Body.Bytes(), &p)
+	stored, found, _ := deps.Photos.Get(context.Background(), guestA, p.ID)
+	if !found {
+		t.Fatal("photo not stored")
+	}
+	for _, secret := range []string{"Exif\x00\x00", "SecretPhoneMaker", "xmp-secret-location", "comment-secret"} {
+		if bytes.Contains(stored.Data, []byte(secret)) {
+			t.Fatalf("stored photo still contains %q", secret)
+		}
+	}
+	if p.Size != int64(len(stored.Data)) || p.Size >= int64(len(original)) {
+		t.Fatalf("size=%d stored=%d original=%d", p.Size, len(stored.Data), len(original))
 	}
 }

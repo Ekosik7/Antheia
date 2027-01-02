@@ -60,6 +60,7 @@ There are no accounts. A client calls `POST /api/v1/guests` and receives a guest
 | S-26 | A photo is analysed after consent was withdrawn, or another guest's photo is analysed | The analysis route checks the current consent and the photo owner before calling the image service. A foreign photo answers the same 404 as a missing one | `TestPaletteEstimateRequiresCurrentConsent`, `TestPaletteEstimateOnlyForOwnPhoto` | FR-05, NFR-05, NFR-06 |
 | S-27 | The image service sends back unexpected personal attributes or receives the photo at another address | Go accepts only the fields in the palette contract, rejects anything else, and does not follow redirects | `TestEstimateRejectsBrokenContract` (includes an `ethnicity` field), `TestEstimateDoesNotFollowRedirects` | NFR-07 |
 | S-28 | An image service failure breaks the backend or leaks details | A missing or failing service gives 503 or 502 with a generic message. Other routes keep working. The log records only the error kind | `TestPaletteEstimateWhenServiceIsOff`, `TestPaletteEstimateMapsServiceErrors`, `TestPaletteEstimateLogsNoPersonalData`, `TestEstimateServiceErrorHidesBody` | NFR-06 |
+| S-29 | A stored photo reveals where and when it was taken, or the device used | On upload the server keeps only the parts of a JPEG or PNG needed to show the image and its colors. EXIF (including GPS), XMP, IPTC, comments, PNG text chunks and data after the end of the image are removed. Pixels do not change. Only the cleaned file is stored and sent to the image service | `TestLoadRemovesMetadataFromRealFiles` (Pillow-made JPEG, progressive JPEG and PNG with GPS, camera model, XMP and text), `TestPhotoUploadStoresFileWithoutMetadata`, `TestStripDropsDataAfterTheImage`, `TestStripRejectsBrokenStructure`, `TestStripSurvivesDamagedFiles`. Manual check on 2027-01-02: Pillow reads 0 EXIF tags and identical pixels in the cleaned files; 30 s of `go test -fuzz FuzzStripMetadata` (5.4 million inputs) found no crash | NFR-06, NFR-07 |
 
 ### Resource exhaustion
 
@@ -87,7 +88,8 @@ These are known gaps. None of them is claimed as done.
 - **No per-client rate limiting.** Only the global caps in S-04, S-20 and S-21 exist.
 - **No CORS policy.** No browser front end is connected yet, so browsers apply their default same-origin rule.
 - **Storage is in memory.** A restart loses all data. When PostgreSQL (ANT-6) replaces the memory repositories, the owner-scoped lookups and the "no user values in error text" rule must hold, and S-05 to S-07 and S-19 must be re-run against it.
-- **Photo policy (FR-05, FR-31).** Not agreed yet: the consent text, the retention period, whether withdrawing consent deletes stored photos, and EXIF removal (stored JPEGs may contain GPS data).
+- **Photo policy (FR-05, FR-31).** Not agreed yet: the consent text, the retention period, and whether withdrawing consent deletes stored photos.
+- **Photo orientation.** Removing EXIF also removes the orientation tag, so a phone photo may be stored rotated. This does not affect the quality checks, and no route returns the photo, but a future preview would need to handle it.
 - **Derived image artefacts (FR-09).** None exist yet. When image processing (ANT-7) produces any, deletion must cover them.
 - **Backups (NFR-06).** None exist yet, so there is no backup deletion policy.
 - **No automated secret scan in CI** (ANT-12). S-25 is a manual check.

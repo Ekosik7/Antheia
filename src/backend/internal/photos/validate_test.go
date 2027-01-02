@@ -112,8 +112,8 @@ func TestValidateRejectsTooLargeFile(t *testing.T) {
 	if err != nil {
 		t.Fatalf("file of exactly MaxFileSize rejected: %v", err)
 	}
-	if info.Size != MaxFileSize {
-		t.Fatalf("size = %d, want %d", info.Size, MaxFileSize)
+	if info.Size != int64(len(jpg)) {
+		t.Fatalf("size = %d, want %d: padding after the end of the image must be dropped", info.Size, len(jpg))
 	}
 
 	endless := &countingReader{}

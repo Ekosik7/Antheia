@@ -1,6 +1,6 @@
 # Palette estimate contract: Go backend → Python image service
 
-Status: proposed contract. The Go client (`internal/palette`) follows it and is tested against a fake service. The Python service does not exist yet. No model has been trained or evaluated, so there are no accuracy figures, and nothing here claims that an estimate is correct.
+Status: proposed contract. The Go client (`internal/palette`) follows it and is tested against a fake service. A baseline Python service (`src/ai-service`, `modelVersion` `baseline-0`) implements it. The baseline only checks photo quality (`low_resolution`, `too_dark`, `too_bright`) and always returns no colors, no season and `uncertainty` 1. No model has been trained or evaluated, so there are no accuracy figures, and nothing here claims that an estimate is correct.
 
 This contract fills the row "Go → Python palette estimate" in `docs/architecture/contracts.md`: validated consented image in; quality flags, tentative colors, optional season and uncertainty out.
 

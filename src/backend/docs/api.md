@@ -2,7 +2,7 @@
 
 This document describes the HTTP API that the Go backend in `src/backend` serves today. Every route, field, limit and error code below exists in the code. The examples were taken from a running server. `TestAPIDocMatchesRouter` checks that the routes and methods listed here match the router.
 
-Not available yet: recommendations, feedback, history, catalog and accounts. They are not described here. The photo analysis route exists, but the Python image service behind it does not yet, so it answers 503 until that service is running.
+Not available yet: recommendations, feedback, history, catalog and accounts. They are not described here. Photo analysis works with the baseline Python service in `src/ai-service`, which checks photo quality only and returns no colors or season yet. Without that service the analysis route answers 503.
 
 ## Basics
 
@@ -247,7 +247,7 @@ Photos are private to the guest. No route returns the image bytes, only their de
 | `id` | string | Photo ID |
 | `format` | string | `jpeg` or `png` |
 | `width`, `height` | number | Size in pixels |
-| `size` | number | File size in bytes |
+| `size` | number | Size in bytes of the stored file, after metadata removal |
 | `createdAt` | string | Upload time |
 
 ### POST /api/v1/photos
@@ -259,6 +259,8 @@ curl -X POST -H "X-Guest-ID: <guestId>" --data-binary @photo.jpg http://localhos
 ```
 
 The server detects the type from the file content, not from its name or `Content-Type`.
+
+Before storing, the server removes metadata without changing any pixel: EXIF (which can hold GPS coordinates, the camera model and the time the photo was taken), XMP, IPTC, comments, PNG text chunks and anything after the end of the image. The color profile is kept. Only the cleaned file is stored and sent for analysis, so `size` can be smaller than the uploaded file. The EXIF orientation is removed too, so a phone photo may be stored rotated.
 
 Response `201`:
 
