@@ -13,6 +13,7 @@ import (
 	"github.com/Ekosik7/Antheia/backend/internal/consent"
 	"github.com/Ekosik7/Antheia/backend/internal/guests"
 	"github.com/Ekosik7/Antheia/backend/internal/httpapi"
+	"github.com/Ekosik7/Antheia/backend/internal/palette"
 	"github.com/Ekosik7/Antheia/backend/internal/photos"
 	"github.com/Ekosik7/Antheia/backend/internal/preferences"
 )
@@ -25,15 +26,27 @@ func main() {
 		addr = defaultListenAddr
 	}
 
+	deps := httpapi.Dependencies{
+		Guests:      guests.NewMemoryRegistry(guests.DefaultMaxGuests),
+		Preferences: preferences.NewMemoryRepository(),
+		Closet:      closet.NewMemoryRepository(),
+		Consent:     consent.NewMemoryRepository(),
+		Photos:      photos.NewMemoryRepository(photos.DefaultMaxTotalBytes),
+	}
+	estimator, err := palette.NewClient(os.Getenv("AI_SERVICE_BASE_URL"), palette.DefaultTimeout)
+	switch {
+	case errors.Is(err, palette.ErrNotConfigured):
+		log.Print("photo analysis is off: AI_SERVICE_BASE_URL is not set")
+	case err != nil:
+		log.Fatalf("invalid AI_SERVICE_BASE_URL: %v", err)
+	default:
+		deps.Palette = estimator
+		log.Print("photo analysis is on")
+	}
+
 	srv := &http.Server{
-		Addr: addr,
-		Handler: httpapi.NewRouter(httpapi.Dependencies{
-			Guests:      guests.NewMemoryRegistry(guests.DefaultMaxGuests),
-			Preferences: preferences.NewMemoryRepository(),
-			Closet:      closet.NewMemoryRepository(),
-			Consent:     consent.NewMemoryRepository(),
-			Photos:      photos.NewMemoryRepository(photos.DefaultMaxTotalBytes),
-		}),
+		Addr:              addr,
+		Handler:           httpapi.NewRouter(deps),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      15 * time.Second,

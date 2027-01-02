@@ -37,7 +37,7 @@ func TestAPIDocMatchesRouter(t *testing.T) {
 			t.Fatalf("%s: router allows %q, doc lists %q", path, got, want)
 		}
 	}
-	if operations != 15 {
-		t.Fatalf("doc lists %d operations, router has 15", operations)
+	if operations != 16 {
+		t.Fatalf("doc lists %d operations, router has 16", operations)
 	}
 }

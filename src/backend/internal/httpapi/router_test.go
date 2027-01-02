@@ -19,17 +19,21 @@ const (
 	guestB = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
 )
 
-func newTestRouter() http.Handler {
+func testDeps() Dependencies {
 	reg := guests.NewMemoryRegistry(guests.DefaultMaxGuests)
 	reg.Add(guestA)
 	reg.Add(guestB)
-	return NewRouter(Dependencies{
+	return Dependencies{
 		Guests:      reg,
 		Preferences: preferences.NewMemoryRepository(),
 		Closet:      closet.NewMemoryRepository(),
 		Consent:     consent.NewMemoryRepository(),
 		Photos:      photos.NewMemoryRepository(photos.DefaultMaxTotalBytes),
-	})
+	}
+}
+
+func newTestRouter() http.Handler {
+	return NewRouter(testDeps())
 }
 
 func serve(t *testing.T, method, path string) *httptest.ResponseRecorder {

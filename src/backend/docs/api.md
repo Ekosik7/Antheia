@@ -2,12 +2,13 @@
 
 This document describes the HTTP API that the Go backend in `src/backend` serves today. Every route, field, limit and error code below exists in the code. The examples were taken from a running server. `TestAPIDocMatchesRouter` checks that the routes and methods listed here match the router.
 
-Not available yet: recommendations, feedback, history, catalog, accounts and photo analysis. They are not described here.
+Not available yet: recommendations, feedback, history, catalog and accounts. They are not described here. The photo analysis route exists, but the Python image service behind it does not yet, so it answers 503 until that service is running.
 
 ## Basics
 
 - Base URL for local runs: `http://localhost:8080`. Set another address with the `BACKEND_LISTEN_ADDR` environment variable, for example `BACKEND_LISTEN_ADDR=127.0.0.1:9000`.
 - Request and response bodies are JSON (`application/json; charset=utf-8`). The only exception is the photo upload, whose body is the raw image file.
+- Photo analysis uses the Python image service at `AI_SERVICE_BASE_URL`. If the variable is empty, analysis is off and only that route answers 503. If it is not a valid http or https URL, the server does not start.
 - Data is kept in server memory. A restart deletes all guests and their data.
 - All times are UTC in RFC 3339 format with whole seconds, for example `2026-12-27T10:08:56Z`.
 
@@ -301,6 +302,29 @@ Deletes the photo from server memory and frees its place in the guest's limit. R
 | Status | Code | When |
 |---|---|---|
 | 404 | `photo_not_found` | No photo with this ID belongs to the guest, or it is already deleted |
+
+### POST /api/v1/photos/{id}/palette-estimate
+
+Asks the image service for a tentative color palette for one of the guest's photos. No request body. The result is a suggestion for the user to check and correct. It is not saved on the server. Field rules are in [palette-contract.md](palette-contract.md).
+
+Consent is checked again on every call. If the guest withdrew consent after uploading, the photo is not analysed.
+
+Response `200`:
+
+```json
+{"photoId":"271a73c10556abed25dfeb585c4731a6","estimate":{"modelVersion":"baseline-0","quality":{"usable":true,"flags":[]},"suggestedColors":["#1f3a5f"],"season":"autumn","uncertainty":0.7}}
+```
+
+If the photo is not good enough, `quality.usable` is `false`, `quality.flags` says why (for example `no_face`), `suggestedColors` is empty and `season` is `null`. This is still a `200` response.
+
+| Status | Code | When |
+|---|---|---|
+| 403 | `consent_required` | Photo consent is not `true` |
+| 404 | `photo_not_found` | No photo with this ID belongs to the guest |
+| 503 | `palette_unavailable` | Analysis is off, or the image service did not answer within 8 seconds |
+| 502 | `palette_failed` | The image service returned an error or an invalid answer |
+
+In both 5xx cases the rest of the API keeps working: the client should offer the manual Style DNA flow.
 
 ## Limits
 

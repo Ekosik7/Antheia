@@ -1,30 +1,45 @@
 package httpapi
 
 import (
+	"context"
 	"errors"
+	"log"
 	"net/http"
 	"time"
 
 	"github.com/Ekosik7/Antheia/backend/internal/consent"
+	"github.com/Ekosik7/Antheia/backend/internal/palette"
 	"github.com/Ekosik7/Antheia/backend/internal/photos"
 )
 
 type photoHandler struct {
 	repo    photos.Repository
 	consent consent.Repository
+	palette palette.Estimator
 	now     func() time.Time
+}
+
+type paletteEstimateResponse struct {
+	PhotoID  string           `json:"photoId"`
+	Estimate palette.Estimate `json:"estimate"`
+}
+
+func (h photoHandler) hasConsent(w http.ResponseWriter, r *http.Request, action string) bool {
+	c, err := h.consent.Get(r.Context(), guestFrom(r))
+	if err != nil {
+		writeInternalError(w, err)
+		return false
+	}
+	if !c.PhotoProcessing {
+		writeError(w, http.StatusForbidden, "consent_required", "photo processing consent is required before "+action)
+		return false
+	}
+	return true
 }
 
 func (h photoHandler) upload(w http.ResponseWriter, r *http.Request) {
 	owner := guestFrom(r)
-
-	c, err := h.consent.Get(r.Context(), owner)
-	if err != nil {
-		writeInternalError(w, err)
-		return
-	}
-	if !c.PhotoProcessing {
-		writeError(w, http.StatusForbidden, "consent_required", "photo processing consent is required before upload")
+	if !h.hasConsent(w, r, "upload") {
 		return
 	}
 
@@ -87,6 +102,44 @@ func (h photoHandler) remove(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+func (h photoHandler) estimatePalette(w http.ResponseWriter, r *http.Request) {
+	if !h.hasConsent(w, r, "analysis") {
+		return
+	}
+	p, found, err := h.repo.Get(r.Context(), guestFrom(r), r.PathValue("id"))
+	if err != nil {
+		writeInternalError(w, err)
+		return
+	}
+	if !found {
+		writePhotoNotFound(w)
+		return
+	}
+	if h.palette == nil {
+		writePaletteUnavailable(w)
+		return
+	}
+
+	est, err := h.palette.Estimate(r.Context(), palette.Image{Format: p.Format, Data: p.Data})
+	switch {
+	case err == nil:
+		writeJSON(w, http.StatusOK, paletteEstimateResponse{PhotoID: p.ID, Estimate: est})
+	case errors.Is(err, palette.ErrUnavailable), errors.Is(err, palette.ErrNotConfigured):
+		writePaletteUnavailable(w)
+	case errors.Is(err, palette.ErrServiceFailed), errors.Is(err, palette.ErrBadResponse):
+		log.Printf("httpapi: palette estimate failed: %v", err)
+		writeError(w, http.StatusBadGateway, "palette_failed", "photo analysis failed, the manual flow still works")
+	case errors.Is(err, context.Canceled), errors.Is(err, context.DeadlineExceeded):
+		writePaletteUnavailable(w)
+	default:
+		writeInternalError(w, err)
+	}
+}
+
+func writePaletteUnavailable(w http.ResponseWriter) {
+	writeError(w, http.StatusServiceUnavailable, "palette_unavailable", "photo analysis is unavailable right now, the manual flow still works")
 }
 
 func writePhotoNotFound(w http.ResponseWriter) {
